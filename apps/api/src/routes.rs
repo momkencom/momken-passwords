@@ -1,8 +1,8 @@
 use axum::{
-    extract::{Extension, Request, State},
-    http::{HeaderValue, StatusCode},
-    middleware::{self, Next},
-    response::{IntoResponse, Response},
+    extract::{Extension, State},
+    http::StatusCode,
+    middleware,
+    response::IntoResponse,
     routing::get,
     Json, Router,
 };
@@ -10,24 +10,11 @@ use serde::Serialize;
 use tower_http::trace::TraceLayer;
 use uuid::Uuid;
 
-use crate::AppState;
+use crate::{errors::ApiError, request_id::assign_request_id, AppState};
 
 #[derive(Serialize)]
 struct HealthResponse {
     status: &'static str,
-}
-
-#[derive(Serialize)]
-struct ErrorEnvelope {
-    api_version: &'static str,
-    error: ErrorDetails,
-}
-
-#[derive(Serialize)]
-struct ErrorDetails {
-    code: &'static str,
-    message: &'static str,
-    request_id: String,
 }
 
 pub fn router(state: AppState) -> Router {
@@ -41,44 +28,12 @@ pub fn router(state: AppState) -> Router {
         .with_state(state)
 }
 
-async fn assign_request_id(mut request: Request, next: Next) -> Response {
-    let request_id = Uuid::new_v4();
-    request.extensions_mut().insert(request_id);
-
-    let mut response = next.run(request).await;
-    let request_id_value = request_id.to_string();
-    let value = HeaderValue::from_bytes(request_id_value.as_bytes())
-        .expect("a UUID is always a valid HTTP header value");
-    response.headers_mut().insert("x-request-id", value);
-    response
-}
-
 async fn not_found(Extension(request_id): Extension<Uuid>) -> impl IntoResponse {
-    (
-        StatusCode::NOT_FOUND,
-        Json(ErrorEnvelope {
-            api_version: "v1",
-            error: ErrorDetails {
-                code: "NOT_FOUND",
-                message: "The requested resource was not found",
-                request_id: request_id.to_string(),
-            },
-        }),
-    )
+    ApiError::not_found().into_response(request_id)
 }
 
 async fn method_not_allowed(Extension(request_id): Extension<Uuid>) -> impl IntoResponse {
-    (
-        StatusCode::METHOD_NOT_ALLOWED,
-        Json(ErrorEnvelope {
-            api_version: "v1",
-            error: ErrorDetails {
-                code: "METHOD_NOT_ALLOWED",
-                message: "The HTTP method is not supported for this resource",
-                request_id: request_id.to_string(),
-            },
-        }),
-    )
+    ApiError::method_not_allowed().into_response(request_id)
 }
 
 async fn liveness() -> Json<HealthResponse> {
