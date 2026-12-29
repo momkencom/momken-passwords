@@ -1,13 +1,13 @@
 use std::{error::Error, net::SocketAddr, time::Duration};
 
-use momken_passwords_api::{router, AppState};
+use momken_passwords_api::{router, AppState, Config};
 use sqlx::postgres::PgPoolOptions;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
-    let config = momken_passwords_api::config_from_env()?;
+    let config = Config::from_env()?;
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_new(&config.log_filter)?)
         .init();
