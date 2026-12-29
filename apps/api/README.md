@@ -9,12 +9,22 @@ Implemented routes:
 - `GET /health/live` — process liveness; does not depend on PostgreSQL.
 - `GET /health/ready` — database readiness; returns 503 unless the configured SQLx pool can acquire a connection.
 
+The HTTP layer also provides server-generated request IDs and a versioned JSON error envelope for unknown routes (404) and unsupported methods (405). See [API Contract Foundation](../../docs/API-CONTRACTS.md).
+
 No account, authentication, vault, credential, sync, recovery, or autofill endpoints exist yet. No vault data is stored. Schema migrations are intentionally not run at startup.
 
 ## Requirements
 
 - Stable Rust toolchain
 - PostgreSQL for running the service
+
+## Configuration
+
+- `DATABASE_URL` is required and must be a PostgreSQL URL containing a host and database name.
+- `PORT` is optional; it defaults to `3001` and must be between 1 and 65535.
+- `RUST_LOG` is optional; it defaults to `info` and must be a valid tracing-subscriber filter.
+
+Invalid configuration stops startup. The database URL is not echoed in validation errors. The connection pool is limited to 10 connections with a 5-second acquire timeout.
 
 ## Run
 
@@ -44,7 +54,7 @@ cargo clippy --manifest-path apps/api/Cargo.toml --all-targets -- -D warnings
 
 The GitHub Actions workflow runs formatting, unit tests, Clippy, and PostgreSQL-backed readiness integration tests against a disposable PostgreSQL 16 service. The integration tests use `DATABASE_URL`; without it they are skipped for local runs.
 
-A manually dispatched **Generate Rust API lockfile** workflow runs Cargo's own lockfile generator, verifies resolution with `cargo check --locked`, and commits `apps/api/Cargo.lock` to `main` only when the generated file changes. Do not hand-edit the lockfile. The workflow has been added but has not yet been dispatched or verified.
+A manually dispatched **Generate Rust API lockfile** workflow runs Cargo's own lockfile generator, verifies dependency resolution with `cargo check --locked`, and commits `apps/api/Cargo.lock` to `main` only when the generated file changes. Do not hand-edit the lockfile. The workflow has been added but has not yet been dispatched or verified.
 
 ## Security notes
 
