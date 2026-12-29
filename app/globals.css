@@ -33,3 +33,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:760px){.management-grid{grid-template-columns:1fr}.management-intro{padding:18px}.setting-row{align-items:flex-start;flex-direction:column}.detail-actions{padding:10px 0}}
 
 dialog.add-modal{max-height:calc(100dvh - 40px);overflow:auto;margin:auto;color:var(--text)}dialog.add-modal::backdrop{background:#0009;backdrop-filter:blur(5px)}
+
+.skip-link{position:absolute;z-index:30;inset-block-start:8px;inset-inline-start:8px;transform:translateY(-160%);padding:11px 15px;border:2px solid var(--accent);border-radius:8px;background:var(--panel);color:var(--text);font-weight:700;text-decoration:none}.skip-link:focus{transform:translateY(0)}#main-content:focus{outline:none}
