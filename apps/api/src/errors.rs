@@ -59,7 +59,7 @@ impl ApiError {
             Self::Validation(message) => (
                 StatusCode::BAD_REQUEST,
                 "VALIDATION_ERROR",
-                message,
+                message.to_owned(),
             ),
             Self::Internal => (
                 StatusCode::INTERNAL_SERVER_ERROR,
