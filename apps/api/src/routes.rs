@@ -81,6 +81,61 @@ mod tests {
         assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
     }
 
+
+    #[tokio::test]
+    async fn every_response_has_a_server_generated_request_id() {
+        let response = router(AppState::without_database())
+            .oneshot(
+                Request::builder()
+                    .uri("/health/live")
+                    .header("x-request-id", "client-controlled")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        let request_id = response
+            .headers()
+            .get("x-request-id")
+            .expect("request id response header")
+            .to_str()
+            .unwrap();
+
+        assert_ne!(request_id, "client-controlled");
+        assert!(uuid::Uuid::parse_str(request_id).is_ok());
+    }
+
+    #[tokio::test]
+    async fn unknown_routes_return_versioned_error_envelope_with_request_id() {
+        use axum::body::to_bytes;
+
+        let response = router(AppState::without_database())
+            .oneshot(
+                Request::builder()
+                    .uri("/missing")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        let header_id = response
+            .headers()
+            .get("x-request-id")
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+        assert_eq!(json["api_version"], "v1");
+        assert_eq!(json["error"]["code"], "NOT_FOUND");
+        assert_eq!(json["error"]["request_id"], header_id);
+    }
+
     #[tokio::test]
     async fn unknown_routes_return_not_found() {
         let response = router(AppState::without_database())
