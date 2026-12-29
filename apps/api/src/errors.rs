@@ -7,10 +7,10 @@ use serde::Serialize;
 use uuid::Uuid;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) enum ApiError {
+pub enum ApiError {
     NotFound,
     MethodNotAllowed,
-    Validation(String),
+    Validation(&'static str),
     Internal,
 }
 
@@ -28,23 +28,23 @@ struct ErrorDetails {
 }
 
 impl ApiError {
-    pub(crate) fn not_found() -> Self {
+    pub fn not_found() -> Self {
         Self::NotFound
     }
 
-    pub(crate) fn method_not_allowed() -> Self {
+    pub fn method_not_allowed() -> Self {
         Self::MethodNotAllowed
     }
 
-    pub(crate) fn validation(message: impl Into<String>) -> Self {
-        Self::Validation(message.into())
+    pub fn validation(message: &'static str) -> Self {
+        Self::Validation(message)
     }
 
-    pub(crate) fn internal() -> Self {
+    pub fn internal() -> Self {
         Self::Internal
     }
 
-    pub(crate) fn into_response(self, request_id: Uuid) -> Response {
+    pub fn into_response(self, request_id: Uuid) -> Response {
         let (status, code, message) = match self {
             Self::NotFound => (
                 StatusCode::NOT_FOUND,
@@ -85,11 +85,7 @@ impl ApiError {
 
 #[cfg(test)]
 mod tests {
-    use axum::{
-        body::to_bytes,
-        http::StatusCode,
-        response::IntoResponse,
-    };
+    use axum::{body::to_bytes, http::StatusCode};
     use uuid::Uuid;
 
     use super::ApiError;
