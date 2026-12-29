@@ -6,14 +6,33 @@ use momken_passwords_api::{router, AppState};
 use sqlx::postgres::PgPoolOptions;
 use tower::ServiceExt;
 
+fn missing_database_url(required: bool) -> Option<String> {
+    if required {
+        panic!("DATABASE_URL is required when REQUIRE_DATABASE_URL=true");
+    }
+
+    eprintln!("DATABASE_URL is not set; skipping PostgreSQL integration test");
+    None
+}
+
 fn database_url() -> Option<String> {
+    let required = std::env::var("REQUIRE_DATABASE_URL").as_deref() == Ok("true");
+
     match std::env::var("DATABASE_URL") {
         Ok(url) => Some(url),
-        Err(_) => {
-            eprintln!("DATABASE_URL is not set; skipping PostgreSQL integration test");
-            None
-        }
+        Err(_) => missing_database_url(required),
     }
+}
+
+#[test]
+#[should_panic(expected = "DATABASE_URL is required when REQUIRE_DATABASE_URL=true")]
+fn missing_database_url_fails_when_required() {
+    let _ = missing_database_url(true);
+}
+
+#[test]
+fn missing_database_url_is_optional_for_local_runs() {
+    assert!(missing_database_url(false).is_none());
 }
 
 #[tokio::test]
