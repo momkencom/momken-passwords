@@ -126,3 +126,50 @@ test("reduced-motion preference disables nonessential interface transitions", as
   );
   expect(duration).toBeLessThanOrEqual(0.01);
 });
+
+test("accessibility preferences preserve usable controls in RTL and LTR", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  for (const locale of ["ar", "en"] as const) {
+    if (locale === "en") {
+      await page.getByRole("button", { name: "English" }).click();
+    }
+    await expect(page.locator("main.app-shell")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+
+    const controls = [
+      page.getByRole("button", { name: locale === "ar" ? "إضافة عنصر" : "Add item" }),
+      page.getByRole("button", { name: locale === "ar" ? /مولّد كلمات المرور/ : /Password generator/ }),
+      page.getByRole("button", { name: locale === "ar" ? "تبديل المظهر" : "Toggle appearance" }),
+      page.getByRole("button", { name: /GitHub/ }),
+    ];
+
+    for (const control of controls) {
+      const box = await control.boundingBox();
+      expect(box, "interactive control should be visible").not.toBeNull();
+      expect(box!.width, "touch target width should be at least 44 CSS pixels").toBeGreaterThanOrEqual(44);
+      expect(box!.height, "touch target height should be at least 44 CSS pixels").toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+test("vault remains navigable with forced colors and more contrast preferences", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", contrast: "more" });
+  await page.goto("/");
+  await expect.poll(() => page.evaluate(() => window.matchMedia("(forced-colors: active)").matches)).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.matchMedia("(prefers-contrast: more)").matches)).toBe(true);
+  await expect(page.getByRole("button", { name: "إضافة عنصر" })).toBeVisible();
+  await page.getByRole("button", { name: "الإعدادات" }).focus();
+  await expect(page.getByRole("button", { name: "الإعدادات" })).toBeFocused();
+});
+
+test("vault content reflows at an equivalent 200 percent zoom viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "2";
+  });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow, "content should reflow without horizontal page overflow at 200 percent zoom").toBe(false);
+  await expect(page.getByRole("button", { name: "إضافة عنصر" })).toBeVisible();
+});
