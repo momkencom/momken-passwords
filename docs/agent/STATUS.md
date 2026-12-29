@@ -5,7 +5,7 @@ Updated: 2026-12-29
 ## Repository
 - Repository: https://github.com/momkencom/momken-passwords
 - Active branch: main
-- Latest observed main commit before this status update: `ce5144845527af5ae7287482b732e12313d2eca4`
+- Latest observed main commit before this status update: `98e224200f3a80ab53ce832af9b3ead3c29d2121`
 - Source changes are made through GitHub; no local Rust toolchain is available in this execution environment.
 
 ## Delivered
@@ -19,6 +19,7 @@ Updated: 2026-12-29
 - Rust unit tests for liveness, readiness failure without a database, and unknown routes.
 - PostgreSQL-backed integration tests for successful readiness against PostgreSQL and unavailable readiness when the pool is closed.
 - Rust CI provisions a disposable PostgreSQL 16 service with an authenticated health probe.
+- Added a manually dispatched lockfile workflow that runs Cargo's generator, validates dependency resolution with `cargo check --locked`, and commits the generated lockfile to main only when changed. This workflow has not yet been dispatched.
 
 ## Verification evidence
 - **PostgreSQL-enabled Rust CI passed** on commit `bd9dc0ab7b489eded2ba810f0931a9c889db6f41`: formatting, tests (including PostgreSQL integration tests), and Clippy:
@@ -29,4 +30,4 @@ Updated: 2026-12-29
 - No committed Cargo.lock exists yet. No manual screen-reader audit, native mobile build, penetration test, or independent cryptographic review has been completed.
 
 ## Security boundary
-The Web Vault still holds sample metadata in page memory only. There is no real credential storage, persistence, authentication, authorization, sync, encryption, autofill, or production backend. The Rust API exposes health endpoints only. Do not enter real credentials. The cryptographic protocol remains a proposal.
+The Web Vault still holds sample metadata in page memory only. There is no real credential storage, persistence, backend account/auth, authorization, sync, encryption, autofill, or production backend. The Rust API exposes health endpoints only. Do not enter real credentials. The cryptographic protocol remains a proposal.
