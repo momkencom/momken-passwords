@@ -10,9 +10,9 @@
 - Exit: architecture decision records, threat model review, accepted data contracts.
 
 ## Phase 1 — Design and product skeleton
-- [ ] Design tokens and component inventory.
-- [ ] Responsive vault shell: mobile, tablet, desktop, web.
-- [ ] Arabic RTL and English LTR.
+- [x] Design tokens and component inventory.
+- [x] Responsive vault shell: mobile, tablet, desktop, web (initial UI preview; full device verification pending).
+- [x] Arabic RTL and English LTR (initial preview; mixed-content audit pending).
 - [ ] Navigation, search, empty/loading/error states.
 - [ ] Accessibility and reduced-motion baseline.
 - Exit: reviewed prototype and responsive/a11y checks.
@@ -22,7 +22,7 @@
 - [ ] Local encrypted persistence.
 - [ ] Key derivation and device key wrapping through vetted libraries/platform APIs.
 - [ ] Login, secure note, Wi-Fi, identity and card item types as approved.
-- [ ] Password generator and strength estimation.
+- [x] Local cryptographically secure password generator (not persisted).\n- [ ] Password strength estimation.
 - [ ] Unit/property tests for serialization, tampering and key lifecycle.
 - Exit: local-only vault works without server access; no plaintext at rest outside the unlocked process.
 
