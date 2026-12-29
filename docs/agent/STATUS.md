@@ -15,6 +15,8 @@ Updated: 2026-12-29
 - Security Center, Devices, and Settings preview panels with explicit demo limitations.
 - Node built-in unit tests and Playwright Chromium E2E coverage.
 - Candidate cryptographic protocol draft; not approved and not implemented.
+- Independent cryptographic review package prepared at `docs/CRYPTO-REVIEW-PACKAGE.md`; no reviewer has been engaged and no approval is implied.
+- Added Playwright coverage for native-dialog initial focus and focus restoration after Escape/cancel; its CI run is still pending.
 
 ## Verification evidence
 - The current main head is `f85848b59dc6c6199fa0215eed1511845b37e667`.
