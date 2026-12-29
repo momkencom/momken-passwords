@@ -41,10 +41,12 @@ Requirements: Node.js 20.9 or newer.
 ```bash
 npm install
 npm test
+npm run build
+npm run test:e2e
 npm run dev
 ```
 
-The GitHub Actions workflow runs the unit tests and production build on pushes and pull requests to `main`.
+The GitHub Actions workflow runs unit tests, a production build, and Chromium end-to-end tests on pushes and pull requests to `main`. For local E2E runs, build first so `next start` can serve the app.
 
 ## License
 
