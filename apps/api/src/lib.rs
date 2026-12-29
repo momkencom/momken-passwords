@@ -1,5 +1,5 @@
 mod config;
-mod errors;
+pub mod errors;
 mod request_id;
 mod routes;
 mod state;
