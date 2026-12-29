@@ -9,7 +9,7 @@ Implemented routes:
 - `GET /health/live` — process liveness; does not depend on PostgreSQL.
 - `GET /health/ready` — database readiness; returns 503 unless the configured SQLx pool can acquire a connection.
 
-The HTTP layer also provides server-generated request IDs and a versioned JSON error envelope for unknown routes (404) and unsupported methods (405). See [API Contract Foundation](../../docs/API-CONTRACTS.md).
+The HTTP layer also provides isolated request-ID middleware and a reusable `ApiError` module with versioned JSON mappings for validation failures (400), unknown routes (404), unsupported methods (405), and generic internal failures (500). Validation messages are static reviewed strings; internal details are never exposed. See [API Contract Foundation](../../docs/API-CONTRACTS.md).
 
 No account, authentication, vault, credential, sync, recovery, or autofill endpoints exist yet. No vault data is stored. Schema migrations are intentionally not run at startup.
 
