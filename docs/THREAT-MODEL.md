@@ -83,3 +83,8 @@ Status: initial working model — not a security certification.
 - Verified no-secret logging and telemetry.
 - Backup/restore and device-revocation exercises.
 - Security incident response and vulnerability disclosure process.
+
+
+## Current protocol design status
+
+A candidate protocol has been documented in [Cryptographic Protocol Draft](CRYPTOGRAPHIC-PROTOCOL-DRAFT.md). It is not approved. KDF cost calibration, password encoding, deterministic envelope format, platform secure-storage behavior, recovery encoding, sharing key agreement, rollback detection, test vectors, and independent review remain open. No production encryption implementation is authorized by this draft.
