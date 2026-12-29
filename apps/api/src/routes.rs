@@ -199,7 +199,6 @@ mod tests {
 
     #[tokio::test]
     async fn unsupported_methods_return_versioned_error_envelope() {
-
         let response = router(AppState::without_database())
             .oneshot(
                 Request::builder()
