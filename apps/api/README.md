@@ -52,7 +52,7 @@ cargo test --manifest-path apps/api/Cargo.toml --all-targets
 cargo clippy --manifest-path apps/api/Cargo.toml --all-targets -- -D warnings
 ```
 
-The GitHub Actions workflow runs formatting, unit tests, Clippy, and PostgreSQL-backed readiness integration tests against a disposable PostgreSQL 16 service. The integration tests use `DATABASE_URL`; without it they are skipped for local runs.
+The GitHub Actions workflow runs formatting, unit tests, Clippy, and PostgreSQL-backed readiness integration tests against a disposable PostgreSQL 16 service. The integration tests use `DATABASE_URL`. CI sets `REQUIRE_DATABASE_URL=true`, so a missing database URL fails the test job instead of silently skipping coverage; local runs may omit the variable and skip the PostgreSQL-only cases.
 
 A manually dispatched **Generate Rust API lockfile** workflow runs Cargo's own lockfile generator, verifies dependency resolution with `cargo check --locked`, and commits `apps/api/Cargo.lock` to `main` only when the generated file changes. Do not hand-edit the lockfile. The workflow has been added but has not yet been dispatched or verified.
 
