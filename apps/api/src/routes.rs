@@ -181,6 +181,38 @@ mod tests {
         assert_eq!(json["error"]["request_id"], header_id);
     }
 
+
+    #[tokio::test]
+    async fn unsupported_methods_return_versioned_error_envelope() {
+        use axum::body::to_bytes;
+
+        let response = router(AppState::without_database())
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/health/live")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        let header_id = response
+            .headers()
+            .get("x-request-id")
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+        assert_eq!(json["api_version"], "v1");
+        assert_eq!(json["error"]["code"], "METHOD_NOT_ALLOWED");
+        assert_eq!(json["error"]["request_id"], header_id);
+    }
+
     #[tokio::test]
     async fn unknown_routes_return_not_found() {
         let response = router(AppState::without_database())
