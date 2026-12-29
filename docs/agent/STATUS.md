@@ -19,7 +19,7 @@ Updated: 2026-12-29
 ## Verification evidence
 - Web CI succeeded for commits 39c64965, b0333f2b, 1bfc6f7e, c6753b68, a43d1348, and cf1cfec6.
 - An earlier UI commit failed CI due to a missing localized settings string; fixed in cf1cfec6, which passed.
-- CI succeeded for demo edit/delete, management panels, native dialogs, and the Playwright E2E suite on commit c843c355. The run passed 11 Node unit tests, the Next.js production build, Chromium install, and 4 browser E2E tests including 320px–1600px responsive overflow checks. Documentation-only commits after c843c355 are still awaiting their own CI runs.
+- CI succeeded for demo edit/delete, management panels, native dialogs, and the Playwright E2E suite on commit c843c355. The latest run passed 11 Node unit tests, the Next.js production build, Chromium install, and 5 browser E2E tests including 320px–1600px responsive overflow checks. Documentation-only commits after c843c355 are still awaiting their own CI runs.
 - Browser E2E has been run in Chromium; no manual screen-reader audit, mobile native build, penetration test, or independent cryptographic review has been run.
 
 ## Security boundary
