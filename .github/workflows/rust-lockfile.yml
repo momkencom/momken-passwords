@@ -1,0 +1,39 @@
+name: Generate Rust API lockfile
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rust-api-lockfile-main
+  cancel-in-progress: false
+
+jobs:
+  lockfile:
+    name: Generate and commit Cargo.lock
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Generate lockfile with Cargo
+        run: cargo generate-lockfile --manifest-path apps/api/Cargo.toml
+      - name: Verify locked dependency resolution
+        run: cargo check --manifest-path apps/api/Cargo.toml --locked
+      - name: Commit lockfile when changed
+        run: |
+          if git diff --quiet -- apps/api/Cargo.lock; then
+            echo "Cargo.lock is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/api/Cargo.lock
+          git commit -m "build(api): add generated Cargo.lock"
+          git push origin HEAD:main
