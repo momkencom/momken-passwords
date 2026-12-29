@@ -5,7 +5,7 @@ Updated: 2026-12-29
 ## Repository
 - Repository: https://github.com/momkencom/momken-passwords
 - Active branch: main
-- Latest observed implementation commit before this status update: `a6fef859cbae8d65efb3a4c1918ab6b89df11316`
+- Latest observed implementation commit before this status update: `3cd163c9e39646185bb235452011844d326fe1b0`
 - Source changes are made through GitHub. Rust builds and tests run in GitHub Actions; no local Rust toolchain is available in this execution environment.
 
 ## Delivered
@@ -43,5 +43,5 @@ The Web Vault still holds sample metadata in page memory only. There is no real 
 - Added Playwright regression coverage for Arabic RTL and English LTR touch targets, forced-colors / increased-contrast media preferences, and narrow reflow at a 640 CSS-pixel viewport (representative of 200% zoom from a 1280 CSS-pixel baseline).
 - Increased primary, secondary, destructive, settings, search-clear, form-control, and generator-option touch targets to at least 44 CSS pixels where applicable.
 - Added a forced-colors stylesheet using system color keywords for surfaces, borders, selected states, focus indicators, and primary actions.
-- Automated accessibility regression CI is pending for the latest commits; do not mark these tests verified until the corresponding GitHub Actions run completes successfully.
+- **Automated Web CI passed** on `3cd163c9e39646185bb235452011844d326fe1b0` (Node tests, Next.js production build, Playwright E2E including the new accessibility regression scenarios): https://github.com/momkencom/momken-passwords/actions/runs/52598684053
 - Manual keyboard and screen-reader verification has **not** been performed. The connected browser context is unavailable in this session, and automated Playwright checks do not replace assistive-technology testing.
