@@ -29,7 +29,10 @@ Updated: 2026-12-29
   https://github.com/momkencom/momken-passwords/actions/runs/52580228424
 - Web CI also passed on that commit: Node tests, Next.js production build, and Playwright E2E:
   https://github.com/momkencom/momken-passwords/actions/runs/52580228389
-- **PostgreSQL missing-URL hardening is committed but its latest CI run is still in progress**; do not claim that specific change is verified yet.
+- **PostgreSQL missing-URL hardening CI passed** on the latest API commit: formatting, all Rust tests (including PostgreSQL-backed integration tests and the required-URL guard), and Clippy succeeded:
+  https://github.com/momkencom/momken-passwords/actions/runs/52580509196
+- Web CI passed on the same commit: Node tests, Next.js production build, and Playwright E2E:
+  https://github.com/momkencom/momken-passwords/actions/runs/52580509005
 - No committed Cargo.lock exists yet. No manual screen-reader audit, native mobile build, penetration test, or independent cryptographic review has been completed.
 
 ## Security boundary
