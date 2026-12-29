@@ -15,12 +15,13 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 
 ## Status
 
-**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation, and light/dark appearance. It uses in-memory sample data only. Authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready.
+**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation, a client-side cryptographic password generator, Security Center / Devices / Settings preview panels, and light/dark appearance. It uses in-memory sample data only. Authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready.
 
 ## Documentation
 
 - [Product & Technical Architecture](docs/PRODUCT-ARCHITECTURE.md)
 - [Security Threat Model](docs/THREAT-MODEL.md)
+- [Cryptographic Protocol Draft — review required](docs/CRYPTOGRAPHIC-PROTOCOL-DRAFT.md)
 - [Design System](docs/DESIGN-SYSTEM.md)
 - [Delivery Roadmap](docs/ROADMAP.md)
 - [Web Vault Foundation](docs/WEB-VAULT-FOUNDATION.md)
