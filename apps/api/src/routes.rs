@@ -54,7 +54,12 @@ mod tests {
     #[tokio::test]
     async fn liveness_is_available_without_database() {
         let response = router(AppState::without_database())
-            .oneshot(Request::builder().uri("/health/live").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::builder()
+                    .uri("/health/live")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
 
@@ -64,7 +69,12 @@ mod tests {
     #[tokio::test]
     async fn readiness_fails_closed_without_database() {
         let response = router(AppState::without_database())
-            .oneshot(Request::builder().uri("/health/ready").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::builder()
+                    .uri("/health/ready")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
 
@@ -74,7 +84,12 @@ mod tests {
     #[tokio::test]
     async fn unknown_routes_return_not_found() {
         let response = router(AppState::without_database())
-            .oneshot(Request::builder().uri("/not-a-route").body(Body::empty()).unwrap())
+            .oneshot(
+                Request::builder()
+                    .uri("/not-a-route")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
             .await
             .unwrap();
 
