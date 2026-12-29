@@ -15,7 +15,7 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 
 ## Status
 
-**Foundation stage.** The repository currently contains the initial product architecture, threat model, design system, and delivery roadmap. No application feature is yet declared implemented or production-ready.
+**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation, and light/dark appearance. It uses in-memory sample data only. Authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready.
 
 ## Documentation
 
@@ -23,6 +23,7 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 - [Security Threat Model](docs/THREAT-MODEL.md)
 - [Design System](docs/DESIGN-SYSTEM.md)
 - [Delivery Roadmap](docs/ROADMAP.md)
+- [Web Vault Foundation](docs/WEB-VAULT-FOUNDATION.md)
 
 ## Engineering principles
 
@@ -31,6 +32,18 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 - UI/UX Pro Max: responsive, accessible, RTL/LTR-aware design system.
 - Security before convenience: no custom cryptography, no secrets in logs or analytics, and independent review before production.
 - Tests and platform evidence are required before calling a feature complete.
+
+## Web Vault development
+
+Requirements: Node.js 20.9 or newer.
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+The GitHub Actions workflow runs the unit tests and production build on pushes and pull requests to `main`.
 
 ## License
 
