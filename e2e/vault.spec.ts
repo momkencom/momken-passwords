@@ -1,0 +1,65 @@
+import { test, expect } from "@playwright/test";
+
+test("vault supports Arabic search, English direction, and responsive widths", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main.app-shell")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("button", { name: /GitHub/ })).toBeVisible();
+
+  await page.getByRole("textbox", { name: "ابحث في الخزنة" }).fill("github");
+  await expect(page.getByRole("button", { name: /GitHub/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("main.app-shell")).toHaveAttribute("dir", "ltr");
+  await expect(page.getByRole("textbox", { name: "Search your vault" })).toBeVisible();
+
+  for (const width of [320, 375, 430, 768, 1024, 1440, 1600]) {
+    await page.setViewportSize({ width, height: 900 });
+    const hasHorizontalOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(hasHorizontalOverflow, `unexpected horizontal overflow at ${width}px`).toBe(false);
+  }
+});
+
+test("demo items can be created, edited, and deleted", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /إضافة عنصر/ }).click();
+  await page.getByLabel("اسم العنصر").fill("Test Account");
+  await page.getByLabel("اسم المستخدم").fill("tester@example.com");
+  await page.getByLabel("الموقع أو النطاق").fill("example.com");
+  await page.getByRole("button", { name: "إضافة للخزنة التجريبية" }).click();
+  await expect(page.getByRole("heading", { name: "Test Account" })).toBeVisible();
+
+  await page.getByRole("button", { name: "تعديل" }).click();
+  await page.getByLabel("اسم العنصر").fill("Updated Account");
+  await page.getByRole("button", { name: "حفظ التعديلات" }).click();
+  await expect(page.getByRole("heading", { name: "Updated Account" })).toBeVisible();
+
+  page.on("dialog", dialog => dialog.accept());
+  await page.getByRole("button", { name: "حذف" }).click();
+  await expect(page.getByRole("heading", { name: "Updated Account" })).toHaveCount(0);
+});
+
+test("password generator opens as a native dialog and closes with Escape", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /مولّد كلمات المرور/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  const output = dialog.locator("input[readonly]");
+  await expect(output).toHaveValue(/.{20}/);
+  await page.getByRole("button", { name: "إنشاء جديد" }).click();
+  await expect(output).toHaveValue(/.{20}/);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+});
+
+test("settings panel changes appearance and language", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "الإعدادات" }).click();
+  await expect(page.getByRole("heading", { name: "الإعدادات" })).toBeVisible();
+  await page.getByRole("button", { name: "فاتح" }).click();
+  await expect(page.locator("main.app-shell")).toHaveClass(/theme-light/);
+  await page.getByRole("button", { name: "English" }).click();
+  await expect(page.locator("main.app-shell")).toHaveAttribute("dir", "ltr");
+});
