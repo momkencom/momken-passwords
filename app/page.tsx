@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { filterVaultItems, removeVaultItem, updateVaultItem } from "@/lib/vault.js";
 import { generatePassword } from "@/lib/password-generator.js";
 
@@ -26,6 +26,8 @@ const glyph: Record<Category,string> = {all:"▦",logins:"▤",passkeys:"⌘",co
 
 export default function VaultPage() {
   const [locale,setLocale] = useState<"ar"|"en">("ar");
+  const generatorDialogRef = useRef<HTMLDialogElement>(null);
+  const itemDialogRef = useRef<HTMLDialogElement>(null);
   const [activePanel,setActivePanel] = useState<Panel>("vault");
   const [dark,setDark] = useState(true);
   const [category,setCategory] = useState<Category>("all");
@@ -47,6 +49,20 @@ export default function VaultPage() {
   const rtl = locale === "ar";
   const shown = useMemo(() => filterVaultItems(items,category,query) as Item[],[items,category,query]);
   const selected = shown.find(item => item.id === selectedId) ?? shown[0];
+
+  useEffect(() => {
+    const dialog = generatorDialogRef.current;
+    if (!dialog) return;
+    if (generatorOpen && !dialog.open) dialog.showModal();
+    if (!generatorOpen && dialog.open) dialog.close();
+  }, [generatorOpen]);
+
+  useEffect(() => {
+    const dialog = itemDialogRef.current;
+    if (!dialog) return;
+    if (adding && !dialog.open) dialog.showModal();
+    if (!adding && dialog.open) dialog.close();
+  }, [adding]);
 
   function openAdd() {
     setEditingId(null); setTitle(""); setUsername(""); setDomain(""); setNewCategory("logins"); setAdding(true);
@@ -134,7 +150,7 @@ export default function VaultPage() {
         {notice&&<div className="toast" role="status">{notice}</div>}
       </div>
     </section>
-    {generatorOpen&&<div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)closeGenerator();}}><section className="add-modal generator-modal" role="dialog" aria-modal="true" aria-labelledby="generator-heading"><div className="modal-heading"><div><span className="eyebrow">{t.passwordGenerator}</span><h2 id="generator-heading">{t.generatorTitle}</h2></div><button className="icon-button" onClick={closeGenerator} aria-label={t.cancel}>×</button></div><div className="generator-output"><input aria-label={t.generatedWarning} readOnly value={generatedPassword}/><button type="button" className="copy-button" onClick={copyGeneratedPassword} aria-label={t.copyPassword}>▢</button></div><label className="generator-length">{t.length}<strong>{passwordLength}</strong><input type="range" min="8" max="64" value={passwordLength} onChange={event=>setPasswordLength(Number(event.target.value))}/></label><div className="generator-options">{(["lowercase","uppercase","numbers","symbols"] as const).map(key=><label className="generator-option" key={key}><input type="checkbox" checked={generatorOptions[key]} onChange={event=>setGeneratorOptions(current=>({...current,[key]:event.target.checked}))}/><span>{t[key]}</span></label>)}</div><p className="modal-note">{t.generatedWarning}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setGeneratorOpen(false)}>{t.cancel}</button><button type="button" className="primary-button" onClick={createGeneratedPassword}>{t.generate}</button></div></section></div>}
-    {adding&&<div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setAdding(false);}}><section className="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-heading"><div className="modal-heading"><div><span className="eyebrow">{t.demo}</span><h2 id="add-heading">{editingId?t.editTitle:t.addTitle}</h2></div><button className="icon-button" onClick={()=>setAdding(false)} aria-label={t.cancel}>×</button></div><form onSubmit={addItem}><label>{t.title}<input autoFocus value={title} onChange={event=>setTitle(event.target.value)} required/></label><label>{t.username}<input value={username} onChange={event=>setUsername(event.target.value)} required dir="auto"/></label><label>{t.website}<input value={domain} onChange={event=>setDomain(event.target.value)} dir="auto"/></label><label>{t.category}<select value={newCategory} onChange={event=>setNewCategory(event.target.value as Exclude<Category,"all">)}>{categories.filter((key):key is Exclude<Category,"all">=>key!=="all").map(key=><option key={key} value={key}>{t[key]}</option>)}</select></label><p className="modal-note">{t.demoHint}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setAdding(false)}>{t.cancel}</button><button type="submit" className="primary-button">{editingId?t.update:t.save}</button></div></form></section></div>}
+    <dialog ref={generatorDialogRef} className="add-modal generator-modal" aria-labelledby="generator-heading" onCancel={closeGenerator} onClick={event=>{if(event.target===event.currentTarget)closeGenerator();}}><div className="modal-heading"><div><span className="eyebrow">{t.passwordGenerator}</span><h2 id="generator-heading">{t.generatorTitle}</h2></div><button className="icon-button" onClick={closeGenerator} aria-label={t.cancel}>×</button></div><div className="generator-output"><input aria-label={t.generatedWarning} readOnly value={generatedPassword}/><button type="button" className="copy-button" onClick={copyGeneratedPassword} aria-label={t.copyPassword}>▢</button></div><label className="generator-length">{t.length}<strong>{passwordLength}</strong><input type="range" min="8" max="64" value={passwordLength} onChange={event=>setPasswordLength(Number(event.target.value))}/></label><div className="generator-options">{(["lowercase","uppercase","numbers","symbols"] as const).map(key=><label className="generator-option" key={key}><input type="checkbox" checked={generatorOptions[key]} onChange={event=>setGeneratorOptions(current=>({...current,[key]:event.target.checked}))}/><span>{t[key]}</span></label>)}</div><p className="modal-note">{t.generatedWarning}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setGeneratorOpen(false)}>{t.cancel}</button><button type="button" className="primary-button" onClick={createGeneratedPassword}>{t.generate}</button></div></dialog>
+    <dialog ref={itemDialogRef} className="add-modal" aria-labelledby="add-heading" onCancel={()=>setAdding(false)} onClick={event=>{if(event.target===event.currentTarget)setAdding(false);}}><div className="modal-heading"><div><span className="eyebrow">{t.demo}</span><h2 id="add-heading">{editingId?t.editTitle:t.addTitle}</h2></div><button className="icon-button" onClick={()=>setAdding(false)} aria-label={t.cancel}>×</button></div><form onSubmit={addItem}><label>{t.title}<input autoFocus value={title} onChange={event=>setTitle(event.target.value)} required/></label><label>{t.username}<input value={username} onChange={event=>setUsername(event.target.value)} required dir="auto"/></label><label>{t.website}<input value={domain} onChange={event=>setDomain(event.target.value)} dir="auto"/></label><label>{t.category}<select value={newCategory} onChange={event=>setNewCategory(event.target.value as Exclude<Category,"all">)}>{categories.filter((key):key is Exclude<Category,"all">=>key!=="all").map(key=><option key={key} value={key}>{t[key]}</option>)}</select></label><p className="modal-note">{t.demoHint}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setAdding(false)}>{t.cancel}</button><button type="submit" className="primary-button">{editingId?t.update:t.save}</button></div></form></dialog>
   </main>;
 }
