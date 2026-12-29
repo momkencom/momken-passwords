@@ -74,3 +74,18 @@ test("security and device panels disclose unavailable demo capabilities", async 
   await expect(page.getByRole("heading", { name: "الأجهزة", level: 2 })).toBeVisible();
   await expect(page.getByText("تسجيل الأجهزة والمزامنة غير متاحين في النسخة التجريبية.")).toBeVisible();
 });
+
+
+test("keyboard users can skip navigation and identify the active workspace", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skipLink = page.getByRole("link", { name: "تجاوز إلى المحتوى" });
+  await expect(skipLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
+
+  const settings = page.getByRole("button", { name: "الإعدادات" });
+  await settings.click();
+  await expect(settings).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "الإعدادات", level: 2 })).toBeVisible();
+});
