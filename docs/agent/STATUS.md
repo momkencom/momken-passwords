@@ -19,8 +19,8 @@ Updated: 2026-12-29
 ## Verification evidence
 - Web CI succeeded for commits 39c64965, b0333f2b, 1bfc6f7e, c6753b68, a43d1348, and cf1cfec6.
 - An earlier UI commit failed CI due to a missing localized settings string; fixed in cf1cfec6, which passed.
-- CI succeeded for the demo edit/delete and management-panel commits (d7aadc4f, a9e953fb). Native dialog and follow-up CSS commits are awaiting CI at the time of this status update.
-- No browser E2E, mobile native build, screen-reader audit, penetration test, or independent cryptographic review has been run.
+- CI succeeded for demo edit/delete, management panels, native dialogs, and the Playwright E2E suite on commit c843c355. The run passed 11 Node unit tests, the Next.js production build, Chromium install, and 4 browser E2E tests including 320px–1600px responsive overflow checks. Documentation-only commits after c843c355 are still awaiting their own CI runs.
+- Browser E2E has been run in Chromium; no manual screen-reader audit, mobile native build, penetration test, or independent cryptographic review has been run.
 
 ## Security boundary
 All vault entries are sample metadata held in page memory. There is no real password field, persistence, authentication, sync, encryption, autofill, or backend. Do not enter real credentials. The protocol draft is a proposal only.
