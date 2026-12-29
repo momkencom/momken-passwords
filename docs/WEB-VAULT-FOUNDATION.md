@@ -16,4 +16,5 @@ This is a UI-only preview backed by in-memory sample data. It has no authenticat
 - Unit test command: `npm test` (Node's built-in test runner). The local password generator has deterministic tests for enabled character groups, required group coverage, invalid input, and rejection sampling.
 - Build command: `npm run build` (requires Node.js 20.9 or newer).
 - Security Center, Devices, and Settings have honest demo-state panels; settings controls for theme and language are functional locally. The password generator uses the browser CSPRNG and is never persisted.
+- Demo items can be created, edited, and deleted in page memory. Native HTML dialogs provide browser-managed modal focus and Escape behavior.
 - Responsive and accessibility checks remain to be run in a browser at the widths in `DESIGN-SYSTEM.md`.
