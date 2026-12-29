@@ -1,6 +1,14 @@
-use axum::{extract::State, http::StatusCode, response::IntoResponse, routing::get, Json, Router};
+use axum::{
+    extract::{Extension, Request, State},
+    http::{HeaderValue, StatusCode},
+    middleware::{self, Next},
+    response::{IntoResponse, Response},
+    routing::get,
+    Json, Router,
+};
 use serde::Serialize;
 use tower_http::trace::TraceLayer;
+use uuid::Uuid;
 
 use crate::AppState;
 
@@ -9,12 +17,52 @@ struct HealthResponse {
     status: &'static str,
 }
 
+#[derive(Serialize)]
+struct ErrorEnvelope {
+    api_version: &'static str,
+    error: ErrorDetails,
+}
+
+#[derive(Serialize)]
+struct ErrorDetails {
+    code: &'static str,
+    message: &'static str,
+    request_id: String,
+}
+
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/health/live", get(liveness))
         .route("/health/ready", get(readiness))
+        .fallback(not_found)
+        .layer(middleware::from_fn(assign_request_id))
         .layer(TraceLayer::new_for_http())
         .with_state(state)
+}
+
+async fn assign_request_id(mut request: Request, next: Next) -> Response {
+    let request_id = Uuid::new_v4();
+    request.extensions_mut().insert(request_id);
+
+    let mut response = next.run(request).await;
+    let value = HeaderValue::from_str(&request_id.to_string())
+        .expect("a UUID is always a valid HTTP header value");
+    response.headers_mut().insert("x-request-id", value);
+    response
+}
+
+async fn not_found(Extension(request_id): Extension<Uuid>) -> impl IntoResponse {
+    (
+        StatusCode::NOT_FOUND,
+        Json(ErrorEnvelope {
+            api_version: "v1",
+            error: ErrorDetails {
+                code: "NOT_FOUND",
+                message: "The requested resource was not found",
+                request_id: request_id.to_string(),
+            },
+        }),
+    )
 }
 
 async fn liveness() -> Json<HealthResponse> {
@@ -44,7 +92,7 @@ async fn readiness(State(state): State<AppState>) -> impl IntoResponse {
 #[cfg(test)]
 mod tests {
     use axum::{
-        body::Body,
+        body::{to_bytes, Body},
         http::{Request, StatusCode},
     };
     use tower::ServiceExt;
@@ -81,7 +129,6 @@ mod tests {
         assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
     }
 
-
     #[tokio::test]
     async fn every_response_has_a_server_generated_request_id() {
         let response = router(AppState::without_database())
@@ -108,8 +155,6 @@ mod tests {
 
     #[tokio::test]
     async fn unknown_routes_return_versioned_error_envelope_with_request_id() {
-        use axum::body::to_bytes;
-
         let response = router(AppState::without_database())
             .oneshot(
                 Request::builder()
