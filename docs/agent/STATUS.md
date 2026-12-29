@@ -27,8 +27,6 @@ Updated: 2026-12-29
   https://github.com/momkencom/momken-passwords/actions/runs/52571235641
 - Web CI run #91 passed: 8 Playwright Chromium tests, Node unit tests, and Next.js production build:
   https://github.com/momkencom/momken-passwords/actions/runs/52571537700
-- Rust CI run #5 passed: formatting, Rust unit tests, and Clippy:
-  https://github.com/momkencom/momken-passwords/actions/runs/52571235641
 - Web CI run #64 passed all then-current web checks, including 7 Playwright tests:
   https://github.com/momkencom/momken-passwords/actions/runs/52569989956
 - The earlier focus-wrap experiment exposed a browser-specific keyboard traversal assumption and was narrowed to test observed native-dialog traversal rather than assert unsupported wrapping.
