@@ -5,7 +5,7 @@ Updated: 2026-12-29
 ## Repository
 - Repository: https://github.com/momkencom/momken-passwords
 - Active branch: main
-- Latest observed main commit: `bd9dc0ab7b489eded2ba810f0931a9c889db6f41`
+- Latest observed main commit before this status update: `ce5144845527af5ae7287482b732e12313d2eca4`
 - Source changes are made through GitHub; no local Rust toolchain is available in this execution environment.
 
 ## Delivered
@@ -17,18 +17,15 @@ Updated: 2026-12-29
 - Rust API foundation under apps/api using Axum 0.8, Tokio, SQLx 0.8 / PostgreSQL, and request tracing.
 - API liveness and readiness endpoints only. Startup requires DATABASE_URL; readiness fails closed when the database pool is unavailable.
 - Rust unit tests for liveness, readiness failure without a database, and unknown routes.
-- PostgreSQL-backed integration tests for successful readiness and a closed connection pool.
-- Rust CI provisions a disposable PostgreSQL 16 service; its health probe now authenticates as the configured test role.
-- Candidate cryptographic protocol draft and independent review package; neither is approved or implemented.
+- PostgreSQL-backed integration tests for successful readiness against PostgreSQL and unavailable readiness when the pool is closed.
+- Rust CI provisions a disposable PostgreSQL 16 service with an authenticated health probe.
 
 ## Verification evidence
+- **PostgreSQL-enabled Rust CI passed** on commit `bd9dc0ab7b489eded2ba810f0931a9c889db6f41`: formatting, tests (including PostgreSQL integration tests), and Clippy:
+  https://github.com/momkencom/momken-passwords/actions/runs/52575907186
 - Web CI run #91 previously passed: 8 Playwright Chromium tests, Node unit tests, and Next.js production build:
   https://github.com/momkencom/momken-passwords/actions/runs/52571537700
-- The first PostgreSQL-enabled Rust CI attempt failed at `cargo fmt --check` because the new integration test was not rustfmt-formatted. The test file has since been formatted and the PostgreSQL health probe corrected.
-- Latest Rust CI for main commit `bd9dc0a` is queued; no successful PostgreSQL integration run is confirmed yet:
-  https://github.com/momkencom/momken-passwords/actions/runs/52575907186
-- Latest Web CI for main commit `bd9dc0a` is queued:
-  https://github.com/momkencom/momken-passwords/actions/runs/52575907097
+- The first PostgreSQL-enabled Rust CI attempt failed at formatting; the issue was corrected and the subsequent PostgreSQL CI run passed.
 - No committed Cargo.lock exists yet. No manual screen-reader audit, native mobile build, penetration test, or independent cryptographic review has been completed.
 
 ## Security boundary
