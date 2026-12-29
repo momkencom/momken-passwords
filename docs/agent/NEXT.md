@@ -1,7 +1,7 @@
 # Next Work Queue
 
 1. **Verify latest Web CI and resolve failures.** Acceptance: npm test and production build pass on the current main head.
-2. **Complete Web Vault interaction/accessibility slice.** Add keyboard and dialog behavior, item edit/delete for demo records, robust empty/error states, and browser E2E checks. Acceptance: responsive, keyboard, RTL/LTR, and screen-reader checks are recorded.
+2. **Complete Web Vault verification slice.** Add robust loading/offline/error states and browser E2E checks; native modal dialogs and demo item edit/delete are now implemented. Acceptance: responsive, keyboard, RTL/LTR, and screen-reader checks are recorded.
 3. **Finalize cryptographic protocol review package.** Resolve KDF parameters, password encoding, deterministic serialization, device wrapping, recovery, rollback, and sharing decisions with an independent reviewer. Acceptance: reviewed protocol, test vectors, threat-model updates, no critical open questions.
 4. **Only after security approval:** implement encrypted local vault storage and cross-platform test vectors. Never persist plaintext credentials.
 5. **Identity and device lifecycle:** WebAuthn RP, account sessions, device enrollment and revocation, with security tests.
