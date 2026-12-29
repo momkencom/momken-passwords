@@ -29,7 +29,8 @@
 ## Phase 3 — Backend foundation and identity
 - [x] Rust/Axum API bootstrap with liveness and fail-closed readiness routes.
 - [x] Rust formatting, unit tests, and Clippy CI job (first successful run verified).
-- [ ] PostgreSQL pool, migrations, and readiness dependency checks.
+- [x] Optional SQLx PostgreSQL pool and SELECT 1 readiness dependency check (CI verification pending).
+- [ ] Versioned database migrations and schema lifecycle.
 - [ ] Versioned account, session, and device data contracts.
 - [ ] WebAuthn registration and authentication.
 - [ ] Server-side single-use ceremony state, rate limiting and origin validation.
