@@ -46,7 +46,8 @@ async fn assign_request_id(mut request: Request, next: Next) -> Response {
     request.extensions_mut().insert(request_id);
 
     let mut response = next.run(request).await;
-    let value = HeaderValue::from_str(&request_id.to_string())
+    let request_id_value = request_id.to_string();
+    let value = HeaderValue::from_bytes(request_id_value.as_bytes())
         .expect("a UUID is always a valid HTTP header value");
     response.headers_mut().insert("x-request-id", value);
     response
