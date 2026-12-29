@@ -39,9 +39,7 @@ async fn liveness() -> Json<HealthResponse> {
     })
 }
 
-async fn readiness(
-    State(state): State<AppState>,
-) -> (StatusCode, Json<HealthResponse>) {
+async fn readiness(State(state): State<AppState>) -> (StatusCode, Json<HealthResponse>) {
     let Some(database) = state.database else {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
