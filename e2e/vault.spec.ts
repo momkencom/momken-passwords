@@ -108,6 +108,10 @@ test("native dialogs receive initial focus and restore focus to their launchers"
   const addDialog = page.getByRole("dialog", { name: "إضافة عنصر تجريبي" });
   await expect(addDialog).toBeVisible();
   await expect(page.getByLabel("اسم العنصر")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(addDialog.locator("form").getByRole("button", { name: "إضافة للخزنة التجريبية" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("اسم العنصر")).toBeFocused();
   await addDialog.locator("form").getByRole("button", { name: "إلغاء" }).click();
   await expect(addDialog).not.toBeVisible();
   await expect(addLauncher).toBeFocused();
