@@ -1,8 +1,4 @@
-use axum::{
-    Json, Router,
-    http::StatusCode,
-    routing::get,
-};
+use axum::{Json, Router, http::StatusCode, routing::get};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -37,7 +33,10 @@ async fn readiness() -> (StatusCode, Json<HealthResponse>) {
 #[cfg(test)]
 mod tests {
     use super::app;
-    use axum::{body::Body, http::{Request, StatusCode}};
+    use axum::{
+        body::Body,
+        http::{Request, StatusCode},
+    };
     use http_body_util::BodyExt;
     use tower::ServiceExt;
 
