@@ -89,3 +89,26 @@ test("keyboard users can skip navigation and identify the active workspace", asy
   await expect(settings).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "الإعدادات", level: 2 })).toBeVisible();
 });
+
+
+test("native dialogs receive initial focus and restore focus to their launchers", async ({ page }) => {
+  await page.goto("/");
+
+  const generatorLauncher = page.getByRole("button", { name: /مولّد كلمات المرور/ });
+  await generatorLauncher.click();
+  const generator = page.getByRole("dialog", { name: "إنشاء كلمة مرور قوية" });
+  await expect(generator).toBeVisible();
+  await expect(generator.locator("input[readonly]")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(generator).not.toBeVisible();
+  await expect(generatorLauncher).toBeFocused();
+
+  const addLauncher = page.getByRole("button", { name: "إضافة عنصر" });
+  await addLauncher.click();
+  const addDialog = page.getByRole("dialog", { name: "إضافة عنصر تجريبي" });
+  await expect(addDialog).toBeVisible();
+  await expect(page.getByLabel("اسم العنصر")).toBeFocused();
+  await page.getByRole("button", { name: "إلغاء" }).click();
+  await expect(addDialog).not.toBeVisible();
+  await expect(addLauncher).toBeFocused();
+});
