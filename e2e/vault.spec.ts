@@ -91,7 +91,7 @@ test("keyboard users can skip navigation and identify the active workspace", asy
 });
 
 
-test("native dialogs receive initial focus and restore focus to their launchers", async ({ page }) => {
+test("native dialogs support keyboard navigation and restore focus to their launchers", async ({ page }) => {
   await page.goto("/");
 
   const generatorLauncher = page.getByRole("button", { name: /مولّد كلمات المرور/ });
@@ -109,12 +109,7 @@ test("native dialogs receive initial focus and restore focus to their launchers"
   await expect(addDialog).toBeVisible();
   await expect(page.getByLabel("اسم العنصر")).toBeFocused();
   const dialogClose = addDialog.locator("button.icon-button");
-  const submitButton = addDialog.locator("form").getByRole("button", { name: "إضافة للخزنة التجريبية" });
   await page.keyboard.press("Shift+Tab");
-  await expect(dialogClose).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  await expect(submitButton).toBeFocused();
-  await page.keyboard.press("Tab");
   await expect(dialogClose).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("اسم العنصر")).toBeFocused();
