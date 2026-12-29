@@ -1,4 +1,4 @@
-use std::{env, error::Error, net::SocketAddr};
+use std::{error::Error, net::SocketAddr, time::Duration};
 
 use momken_passwords_api::{router, AppState};
 use sqlx::postgres::PgPoolOptions;
@@ -7,23 +7,18 @@ use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
+    let config = momken_passwords_api::config_from_env()?;
     tracing_subscriber::fmt()
-        .with_env_filter(
-            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
-        )
+        .with_env_filter(EnvFilter::try_new(&config.log_filter)?)
         .init();
 
-    let database_url = env::var("DATABASE_URL")
-        .map_err(|_| "DATABASE_URL must be configured before starting the API")?;
     let database = PgPoolOptions::new()
         .max_connections(10)
-        .connect(&database_url)
+        .acquire_timeout(Duration::from_secs(5))
+        .connect(&config.database_url)
         .await?;
 
-    let port = env::var("PORT")
-        .unwrap_or_else(|_| "3001".to_owned())
-        .parse::<u16>()?;
-    let address = SocketAddr::from(([0, 0, 0, 0], port));
+    let address = SocketAddr::from(([0, 0, 0, 0], config.port));
     let listener = TcpListener::bind(address).await?;
     let app = router(AppState::with_database(database));
 
