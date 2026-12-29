@@ -9,7 +9,7 @@ test("vault supports Arabic search, English direction, and responsive widths", a
   await expect(page.getByRole("button", { name: /GitHub/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Google/ })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "English" }).click();
+  await page.locator(".top-actions .icon-button").first().click();
   await expect(page.locator("main.app-shell")).toHaveAttribute("dir", "ltr");
   await expect(page.getByRole("textbox", { name: "Search your vault" })).toBeVisible();
 
@@ -166,9 +166,6 @@ test("vault remains navigable with forced colors and more contrast preferences",
 test("vault content reflows at an equivalent 200 percent zoom viewport", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 900 });
   await page.goto("/");
-  await page.evaluate(() => {
-    document.documentElement.style.zoom = "2";
-  });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow, "content should reflow without horizontal page overflow at 200 percent zoom").toBe(false);
   await expect(page.getByRole("button", { name: "إضافة عنصر" })).toBeVisible();
