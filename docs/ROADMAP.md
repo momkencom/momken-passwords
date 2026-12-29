@@ -15,7 +15,7 @@
 - [x] Arabic RTL and English LTR (initial preview; mixed-content audit pending).
 - [ ] Navigation, search, empty/loading/error states.
 - [x] Accessibility and reduced-motion implementation baseline (automated browser checks; manual screen-reader audit pending).
-- [x] Playwright Chromium E2E: search, RTL/LTR, demo CRUD, generator dialog, settings, and overflow checks at 320, 375, 430, 768, 1024, 1440, and 1600px.\n- Exit: reviewed prototype and manual screen-reader audit still pending.
+- [x] Playwright Chromium E2E (5 passing tests): search, RTL/LTR, demo CRUD, generator dialog, settings, Security / Devices disclosures, and overflow checks at 320, 375, 430, 768, 1024, 1440, and 1600px.\n- Exit: reviewed prototype and manual screen-reader audit still pending.
 
 ## Phase 2 — Vault core
 - [ ] Domain models and versioned encrypted envelope.
