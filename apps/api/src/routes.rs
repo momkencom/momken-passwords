@@ -1,10 +1,4 @@
-use axum::{
-    extract::State,
-    http::StatusCode,
-    response::IntoResponse,
-    routing::get,
-    Json, Router,
-};
+use axum::{extract::State, http::StatusCode, response::IntoResponse, routing::get, Json, Router};
 use serde::Serialize;
 use tower_http::trace::TraceLayer;
 
@@ -39,14 +33,20 @@ async fn readiness(State(state): State<AppState>) -> impl IntoResponse {
         StatusCode::SERVICE_UNAVAILABLE
     };
 
-    (status, Json(HealthResponse {
-        status: if ready { "ready" } else { "not_ready" },
-    }))
+    (
+        status,
+        Json(HealthResponse {
+            status: if ready { "ready" } else { "not_ready" },
+        }),
+    )
 }
 
 #[cfg(test)]
 mod tests {
-    use axum::{body::Body, http::{Request, StatusCode}};
+    use axum::{
+        body::Body,
+        http::{Request, StatusCode},
+    };
     use tower::ServiceExt;
 
     use crate::{router, AppState};
