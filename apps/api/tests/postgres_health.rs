@@ -1,4 +1,7 @@
-use axum::{body::Body, http::{Request, StatusCode}};
+use axum::{
+    body::Body,
+    http::{Request, StatusCode},
+};
 use momken_passwords_api::{router, AppState};
 use sqlx::postgres::PgPoolOptions;
 use tower::ServiceExt;
@@ -15,7 +18,9 @@ fn database_url() -> Option<String> {
 
 #[tokio::test]
 async fn readiness_reports_ready_when_postgres_accepts_connections() {
-    let Some(database_url) = database_url() else { return };
+    let Some(database_url) = database_url() else {
+        return;
+    };
     let pool = PgPoolOptions::new()
         .max_connections(1)
         .connect(&database_url)
@@ -23,7 +28,12 @@ async fn readiness_reports_ready_when_postgres_accepts_connections() {
         .expect("PostgreSQL test service must accept connections");
 
     let response = router(AppState::with_database(pool))
-        .oneshot(Request::builder().uri("/health/ready").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/health/ready")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
 
@@ -32,7 +42,9 @@ async fn readiness_reports_ready_when_postgres_accepts_connections() {
 
 #[tokio::test]
 async fn readiness_reports_unavailable_when_pool_is_closed() {
-    let Some(database_url) = database_url() else { return };
+    let Some(database_url) = database_url() else {
+        return;
+    };
     let pool = PgPoolOptions::new()
         .max_connections(1)
         .connect(&database_url)
@@ -41,7 +53,12 @@ async fn readiness_reports_unavailable_when_pool_is_closed() {
     pool.close().await;
 
     let response = router(AppState::with_database(pool))
-        .oneshot(Request::builder().uri("/health/ready").body(Body::empty()).unwrap())
+        .oneshot(
+            Request::builder()
+                .uri("/health/ready")
+                .body(Body::empty())
+                .unwrap(),
+        )
         .await
         .unwrap();
 
