@@ -1,0 +1,81 @@
+# Delivery Roadmap
+
+## Phase 0 — Foundation and security decisions
+- [x] Create public repository.
+- [x] Define initial product architecture.
+- [x] Define initial threat model.
+- [x] Define cross-platform design direction.
+- [ ] Confirm exact desktop UI strategy and browser-extension rollout.
+- [ ] Independent review of cryptographic protocol and recovery model before implementation.
+- Exit: architecture decision records, threat model review, accepted data contracts.
+
+## Phase 1 — Design and product skeleton
+- [ ] Design tokens and component inventory.
+- [ ] Responsive vault shell: mobile, tablet, desktop, web.
+- [ ] Arabic RTL and English LTR.
+- [ ] Navigation, search, empty/loading/error states.
+- [ ] Accessibility and reduced-motion baseline.
+- Exit: reviewed prototype and responsive/a11y checks.
+
+## Phase 2 — Vault core
+- [ ] Domain models and versioned encrypted envelope.
+- [ ] Local encrypted persistence.
+- [ ] Key derivation and device key wrapping through vetted libraries/platform APIs.
+- [ ] Login, secure note, Wi-Fi, identity and card item types as approved.
+- [ ] Password generator and strength estimation.
+- [ ] Unit/property tests for serialization, tampering and key lifecycle.
+- Exit: local-only vault works without server access; no plaintext at rest outside the unlocked process.
+
+## Phase 3 — Identity and device enrollment
+- [ ] Account/session model.
+- [ ] WebAuthn registration and authentication.
+- [ ] Server-side single-use ceremony state, rate limiting and origin validation.
+- [ ] Device enrollment, approval, revocation.
+- Exit: account and device lifecycle tests pass.
+
+## Phase 4 — Sync and recovery
+- [ ] Encrypted sync operations and idempotency.
+- [ ] Conflict preservation and recovery.
+- [ ] Encrypted backup/export and restore.
+- [ ] Device migration and loss recovery.
+- Exit: multi-device tests including offline, duplicate, reordered and interrupted sync.
+
+## Phase 5 — Autofill and browser integration
+- [ ] Android Autofill Service.
+- [ ] iOS AutoFill Credential Provider extension.
+- [ ] Browser extension for Chromium.
+- [ ] Firefox compatibility.
+- [ ] Strict origin matching, phishing tests and explicit fill confirmation.
+- Exit: platform-specific integration tests and security review.
+
+## Phase 6 — Security features and sharing
+- [ ] TOTP generation and enrollment.
+- [ ] Security Center: weak/reused/compromised findings.
+- [ ] Privacy-preserving breach-check flow.
+- [ ] Shared groups, invitations, roles, revocation and key rotation.
+- Exit: group lifecycle and privacy tests pass.
+
+## Phase 7 — Desktop and web completeness
+- [ ] Web Vault production hardening.
+- [ ] macOS native integrations.
+- [ ] Windows secure storage and desktop integration.
+- [ ] Linux secure storage integration.
+- [ ] Keyboard navigation and screen reader audit.
+- Exit: release matrix per platform with explicit supported feature set.
+
+## Phase 8 — Import/export and release readiness
+- [ ] Importers for approved password manager formats.
+- [ ] Encrypted export and clearly warned plaintext export where required.
+- [ ] Dependency and supply-chain audit.
+- [ ] Penetration test and remediation.
+- [ ] Backup/restore and incident-response drills.
+- [ ] Store packaging, signing, privacy disclosures and release notes.
+- Exit: no unresolved critical/high security findings; platform release gates green.
+
+## Delivery rules
+- Implement in small, reviewable increments on GitHub.
+- Use official, current documentation through Context7 before coding against frameworks or APIs.
+- Keep dependencies minimal (Ponytail full mode); native platform features first.
+- Each feature needs tests and documented limitations.
+- Never report a platform or feature as complete without a real build and relevant device/browser tests.
+- No production deployment or public app-store submission without explicit release approval.
