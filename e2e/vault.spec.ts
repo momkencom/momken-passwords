@@ -116,3 +116,12 @@ test("native dialogs receive initial focus and restore focus to their launchers"
   await expect(addDialog).not.toBeVisible();
   await expect(addLauncher).toBeFocused();
 });
+
+test("reduced-motion preference disables nonessential interface transitions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const duration = await page.locator("main.app-shell").evaluate(element =>
+    Number.parseFloat(getComputedStyle(element).transitionDuration),
+  );
+  expect(duration).toBeLessThanOrEqual(0.01);
+});
