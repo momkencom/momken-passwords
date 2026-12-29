@@ -63,3 +63,14 @@ test("settings panel changes appearance and language", async ({ page }) => {
   await page.getByRole("button", { name: "English" }).first().click();
   await expect(page.locator("main.app-shell")).toHaveAttribute("dir", "ltr");
 });
+
+test("security and device panels disclose unavailable demo capabilities", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "مركز الأمان" }).click();
+  await expect(page.getByRole("heading", { name: "مركز الأمان", level: 2 })).toBeVisible();
+  await expect(page.getByText("لا تُفحص كلمات مرور حقيقية هنا؛ لا توجد بيانات اعتماد محفوظة.")).toBeVisible();
+
+  await page.getByRole("button", { name: "الأجهزة" }).click();
+  await expect(page.getByRole("heading", { name: "الأجهزة", level: 2 })).toBeVisible();
+  await expect(page.getByText("تسجيل الأجهزة والمزامنة غير متاحين في النسخة التجريبية.")).toBeVisible();
+});
