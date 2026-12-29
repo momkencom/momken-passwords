@@ -26,7 +26,7 @@ test("demo items can be created, edited, and deleted", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /إضافة عنصر/ }).click();
   await page.getByLabel("اسم العنصر").fill("Test Account");
-  await page.getByLabel("اسم المستخدم").fill("tester@example.com");
+  await page.getByRole("textbox", { name: "اسم المستخدم" }).fill("tester@example.com");
   await page.getByLabel("الموقع أو النطاق").fill("example.com");
   await page.getByRole("button", { name: "إضافة للخزنة التجريبية" }).click();
   await expect(page.getByRole("heading", { name: "Test Account" })).toBeVisible();
