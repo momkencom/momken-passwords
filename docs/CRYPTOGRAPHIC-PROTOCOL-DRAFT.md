@@ -36,6 +36,47 @@ References:
 - https://docs.rs/argon2/latest/argon2/
 - https://docs.rs/chacha20poly1305/latest/chacha20poly1305/
 
+## 3.1. Candidate data-flow diagrams
+
+### Vault creation and sync boundary
+
+```mermaid
+flowchart LR
+  Password[Master password] --> KDF[Argon2id KDF]
+  Salt[Random vault salt] --> KDF
+  KDF --> KEK[Key-encryption key]
+  RandomDEK[Random vault DEK] --> Wrap[AEAD key envelope]
+  KEK --> Wrap
+  Wrap --> WrappedDEK[Encrypted DEK envelope]
+  RandomDEK --> ItemAEAD[AEAD item encryption]
+  PlainItems[Local item plaintext] --> ItemAEAD
+  ItemAEAD --> CipherItems[Encrypted item envelopes]
+  WrappedDEK --> Server[(Service stores ciphertext)]
+  CipherItems --> Server
+  KEK -. never transmitted .-> Server
+  RandomDEK -. never transmitted .-> Server
+```
+
+### Unlock on an authorized device
+
+```mermaid
+sequenceDiagram
+  participant User
+  participant Client as Authorized client
+  participant OS as OS secure storage
+  participant Service
+  User->>Client: Enter master password
+  Client->>Service: Fetch encrypted envelopes
+  Service-->>Client: KDF metadata and encrypted DEK / items
+  Client->>Client: Derive KEK locally
+  Client->>Client: Authenticate and unwrap DEK locally
+  Client->>OS: Store or unlock device-local DEK envelope
+  Client->>Client: Decrypt selected item in memory
+  Note over Client,Service: No plaintext password or key is sent to the service
+```
+
+These diagrams describe the candidate only. They do not cover the unresolved shared-group key agreement or establish a zero-knowledge guarantee.
+
 ## 4. KDF envelope
 
 Proposed fields:
