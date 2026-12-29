@@ -28,8 +28,12 @@ Defined error responses:
 
 | HTTP status | Code | Meaning |
 | --- | --- | --- |
+| 400 | `VALIDATION_ERROR` | Request input failed validation |
 | 404 | `NOT_FOUND` | No route matches the requested path |
 | 405 | `METHOD_NOT_ALLOWED` | The route exists but does not support the HTTP method |
+| 500 | `INTERNAL_ERROR` | An unexpected server-side failure occurred |
+
+The reusable `ApiError` module maps validation failures to a safe 400 response and internal failures to a generic 500 response. Validation messages must be static, reviewed strings; never interpolate submitted values. Internal errors intentionally discard implementation details. Request-ID assignment is isolated in a dedicated middleware module.
 
 The `request_id` in the body matches `X-Request-ID`. Messages are safe, generic descriptions and must not include database URLs, credentials, stack traces, or internal implementation details.
 
