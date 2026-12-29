@@ -5,7 +5,7 @@ Updated: 2026-12-29
 ## Repository
 - Repository: https://github.com/momkencom/momken-passwords
 - Active branch: main
-- Latest observed main commit: `cf9d0be657dc111a1b646844646511823b59937b`
+- Latest observed main commit: `6905f20411029b74281f4d7258317d097c54e517`
 - Source changes are made through GitHub; no local repository execution is established in this session.
 
 ## Delivered
@@ -20,6 +20,7 @@ Updated: 2026-12-29
 - Rust unit tests for liveness, readiness failure without a database, and unknown routes.
 - Separate Rust API CI workflow with formatting, tests, and Clippy.
 - Architecture decision: docs/agent/ADR-0002-rust-api-foundation.md.
+- Backend development instructions: apps/api/README.md.
 - Candidate cryptographic protocol draft and independent review package; neither is approved or implemented.
 
 ## Verification evidence
