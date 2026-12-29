@@ -1,6 +1,6 @@
 # Handoff
 
-Resume at https://github.com/momkencom/momken-passwords on branch main.
+Resume at https://github.com/momkencom/momken-passwords on branch main. Latest verified implementation commit: `3cd163c9e39646185bb235452011844d326fe1b0`.
 
 1. Read README.md, docs/agent/STATUS.md, docs/agent/NEXT.md, docs/agent/DECISIONS.md, docs/PRODUCT-ARCHITECTURE.md, docs/THREAT-MODEL.md, and docs/CRYPTOGRAPHIC-PROTOCOL-DRAFT.md.
 2. Inspect current main tree and latest GitHub Actions run before editing.
