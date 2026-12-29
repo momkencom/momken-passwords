@@ -14,11 +14,11 @@
 - [x] Responsive vault shell: mobile, tablet, desktop, web (initial UI preview; full device verification pending).
 - [x] Arabic RTL and English LTR (initial preview; mixed-content audit pending).
 - [ ] Navigation, search, empty/loading/error states.
-- [x] Accessibility and reduced-motion implementation baseline (automated browser checks; manual screen-reader audit pending).
+- [x] Keyboard skip-navigation, native-dialog focus entry/restoration, and reduced-motion implementation baseline (automated browser checks; manual screen-reader audit pending).
 - [x] Playwright Chromium E2E (5 previously passing tests): search, RTL/LTR, demo CRUD, generator dialog, settings, Security / Devices disclosures, and overflow checks at 320, 375, 430, 768, 1024, 1440, and 1600px.\n- [x] Keyboard skip-navigation and active-panel semantics added with a new browser regression test; latest CI is running.\n- Exit: reviewed prototype and manual screen-reader audit still pending.
 
 ## Phase 2 — Vault core
-- [ ] Domain models and versioned encrypted envelope.
+- [ ] Domain models and versioned encrypted envelope.\n- [x] Rust API foundation with Axum, Tokio, SQLx/PostgreSQL health endpoints and isolated unit tests (no vault endpoints or credential persistence).
 - [ ] Local encrypted persistence.
 - [ ] Key derivation and device key wrapping through vetted libraries/platform APIs.
 - [ ] Login, secure note, Wi-Fi, identity and card item types as approved.
@@ -70,7 +70,7 @@
 - [ ] macOS native integrations.
 - [ ] Windows secure storage and desktop integration.
 - [ ] Linux secure storage integration.
-- [ ] Keyboard navigation and screen reader audit.
+- [ ] Manual keyboard navigation and screen reader audit.
 - Exit: release matrix per platform with explicit supported feature set.
 
 ## Phase 9 — Import/export and release readiness
