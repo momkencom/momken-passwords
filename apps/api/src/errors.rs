@@ -99,8 +99,8 @@ mod tests {
     #[tokio::test]
     async fn validation_errors_map_to_bad_request_and_versioned_envelope() {
         let request_id = Uuid::new_v4();
-        let response = ApiError::validation("A required field is missing")
-            .into_response(request_id);
+        let response =
+            ApiError::validation("A required field is missing").into_response(request_id);
 
         let (status, json) = response_json(response).await;
 
