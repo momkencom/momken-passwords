@@ -20,8 +20,8 @@ impl Error for ConfigError {}
 
 impl Config {
     pub fn from_env() -> Result<Self, ConfigError> {
-        let database_url = env::var("DATABASE_URL")
-            .map_err(|_| ConfigError("DATABASE_URL must be configured"))?;
+        let database_url =
+            env::var("DATABASE_URL").map_err(|_| ConfigError("DATABASE_URL must be configured"))?;
         validate_database_url(&database_url)?;
 
         let port = match env::var("PORT") {
@@ -68,9 +68,7 @@ fn validate_database_url(value: &str) -> Result<(), ConfigError> {
         .split_once("://")
         .ok_or(ConfigError("DATABASE_URL must be a PostgreSQL URL"))?;
 
-    if !matches!(scheme, "postgres" | "postgresql")
-        || value.chars().any(char::is_whitespace)
-    {
+    if !matches!(scheme, "postgres" | "postgresql") || value.chars().any(char::is_whitespace) {
         return Err(ConfigError("DATABASE_URL must be a valid PostgreSQL URL"));
     }
 
@@ -81,7 +79,9 @@ fn validate_database_url(value: &str) -> Result<(), ConfigError> {
     let database = database_and_query.split('?').next().unwrap_or_default();
 
     if host.is_empty() || database.is_empty() {
-        return Err(ConfigError("DATABASE_URL must include a host and database name"));
+        return Err(ConfigError(
+            "DATABASE_URL must include a host and database name",
+        ));
     }
 
     Ok(())
@@ -113,10 +113,10 @@ mod tests {
 
     #[test]
     fn accepts_postgres_database_urls() {
-        assert!(validate_database_url(
-            "postgres://momken:example@localhost:5432/momken_passwords"
-        )
-        .is_ok());
+        assert!(
+            validate_database_url("postgres://momken:example@localhost:5432/momken_passwords")
+                .is_ok()
+        );
         assert!(validate_database_url(
             "postgresql://momken:example@localhost:5432/momken_passwords"
         )
