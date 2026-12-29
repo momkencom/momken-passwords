@@ -48,8 +48,8 @@ curl -i http://localhost:3001/health/ready
 
 ```bash
 cargo fmt --manifest-path apps/api/Cargo.toml --all -- --check
-cargo test --manifest-path apps/api/Cargo.toml --all-targets
-cargo clippy --manifest-path apps/api/Cargo.toml --all-targets -- -D warnings
+cargo test --manifest-path apps/api/Cargo.toml --locked --all-targets
+cargo clippy --manifest-path apps/api/Cargo.toml --locked --all-targets -- -D warnings
 ```
 
 The GitHub Actions workflow runs formatting, unit tests, Clippy, and PostgreSQL-backed readiness integration tests against a disposable PostgreSQL 16 service. The integration tests use `DATABASE_URL`. CI sets `REQUIRE_DATABASE_URL=true`, so a missing database URL fails the test job instead of silently skipping coverage; local runs may omit the variable and skip the PostgreSQL-only cases.
