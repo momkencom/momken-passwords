@@ -42,7 +42,7 @@ cargo test --manifest-path apps/api/Cargo.toml --all-targets
 cargo clippy --manifest-path apps/api/Cargo.toml --all-targets -- -D warnings
 ```
 
-The GitHub Actions workflow runs the same checks. Commit and review `Cargo.lock` before deploying or relying on reproducible production builds.
+The GitHub Actions workflow runs formatting, unit tests, Clippy, and PostgreSQL-backed readiness integration tests against a disposable PostgreSQL 16 service. The integration tests use `DATABASE_URL`; without it they are skipped for local runs. Commit and review `Cargo.lock` before deploying or relying on reproducible production builds.
 
 ## Security notes
 
