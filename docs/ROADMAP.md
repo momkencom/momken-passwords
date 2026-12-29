@@ -26,7 +26,17 @@
 - [ ] Unit/property tests for serialization, tampering and key lifecycle.
 - Exit: local-only vault works without server access; no plaintext at rest outside the unlocked process.
 
-## Phase 3 — Identity and device enrollment
+## Phase 3 — Backend foundation and identity
+- [x] Rust/Axum API bootstrap with liveness and fail-closed readiness routes.
+- [x] Rust formatting, unit tests, and Clippy CI job (first successful run verified).
+- [ ] PostgreSQL pool, migrations, and readiness dependency checks.
+- [ ] Versioned account, session, and device data contracts.
+- [ ] WebAuthn registration and authentication.
+- [ ] Server-side single-use ceremony state, rate limiting and origin validation.
+- [ ] Device enrollment, approval, revocation.
+- Exit: PostgreSQL-backed API integration tests and account/device lifecycle tests pass.
+
+## Phase 5 — Sync and recovery
 - [ ] Account/session model.
 - [ ] WebAuthn registration and authentication.
 - [ ] Server-side single-use ceremony state, rate limiting and origin validation.
@@ -40,7 +50,7 @@
 - [ ] Device migration and loss recovery.
 - Exit: multi-device tests including offline, duplicate, reordered and interrupted sync.
 
-## Phase 5 — Autofill and browser integration
+## Phase 6 — Autofill and browser integration
 - [ ] Android Autofill Service.
 - [ ] iOS AutoFill Credential Provider extension.
 - [ ] Browser extension for Chromium.
@@ -48,14 +58,14 @@
 - [ ] Strict origin matching, phishing tests and explicit fill confirmation.
 - Exit: platform-specific integration tests and security review.
 
-## Phase 6 — Security features and sharing
+## Phase 7 — Security features and sharing
 - [ ] TOTP generation and enrollment.
 - [ ] Security Center: weak/reused/compromised findings.
 - [ ] Privacy-preserving breach-check flow.
 - [ ] Shared groups, invitations, roles, revocation and key rotation.
 - Exit: group lifecycle and privacy tests pass.
 
-## Phase 7 — Desktop and web completeness
+## Phase 8 — Desktop and web completeness
 - [ ] Web Vault production hardening.
 - [ ] macOS native integrations.
 - [ ] Windows secure storage and desktop integration.
@@ -63,7 +73,7 @@
 - [ ] Keyboard navigation and screen reader audit.
 - Exit: release matrix per platform with explicit supported feature set.
 
-## Phase 8 — Import/export and release readiness
+## Phase 9 — Import/export and release readiness
 - [ ] Importers for approved password manager formats.
 - [ ] Encrypted export and clearly warned plaintext export where required.
 - [ ] Dependency and supply-chain audit.
