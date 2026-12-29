@@ -39,6 +39,7 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgres://momken:test-only-password@localhost:5432/momken_passwords_test
+      REQUIRE_DATABASE_URL: "true"
     defaults:
       run:
         working-directory: apps/api
