@@ -57,7 +57,7 @@ test("password generator opens as a native dialog and closes with Escape", async
 test("settings panel changes appearance and language", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "الإعدادات" }).click();
-  await expect(page.getByRole("heading", { name: "الإعدادات" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "الإعدادات", level: 2 })).toBeVisible();
   await page.getByRole("button", { name: "فاتح" }).click();
   await expect(page.locator("main.app-shell")).toHaveClass(/theme-light/);
   await page.getByRole("button", { name: "English" }).first().click();
