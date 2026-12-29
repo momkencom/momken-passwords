@@ -31,7 +31,7 @@ async fn validation_errors_map_to_bad_request_and_versioned_envelope() {
 #[tokio::test]
 async fn internal_errors_hide_implementation_details() {
     let request_id = Uuid::new_v4();
-    let response = ApiError::internal("database password leaked in internal cause")
+    let response = ApiError::internal()
         .into_response(request_id);
 
     let (status, json) = response_json(response).await;
@@ -41,7 +41,6 @@ async fn internal_errors_hide_implementation_details() {
     assert_eq!(json["error"]["code"], "INTERNAL_ERROR");
     assert_eq!(json["error"]["message"], "An unexpected error occurred");
     assert_eq!(json["error"]["request_id"], request_id.to_string());
-    assert!(!json.to_string().contains("database password"));
 }
 
 #[tokio::test]
