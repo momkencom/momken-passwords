@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { filterVaultItems } from "@/lib/vault.js";
+import { generatePassword } from "@/lib/password-generator.js";
 
 type Category = "all" | "logins" | "passkeys" | "codes" | "wifi" | "notes";
 type Item = { id: string; title: string; username: string; domain: string; category: Exclude<Category, "all">; updated: string; icon: string };
@@ -15,8 +16,8 @@ const seed: Item[] = [
 ];
 
 const copy = {
-  ar: { vault:"الخزنة",all:"الكل",logins:"كلمات المرور",passkeys:"مفاتيح المرور",codes:"رموز التحقق",wifi:"شبكات Wi-Fi",notes:"ملاحظات آمنة",security:"مركز الأمان",settings:"الإعدادات",devices:"الأجهزة",search:"ابحث في الخزنة",add:"إضافة عنصر",empty:"لا توجد عناصر مطابقة",emptyHint:"جرّب كلمة بحث أخرى أو اختر تصنيفاً مختلفاً.",details:"تفاصيل العنصر",username:"اسم المستخدم",website:"الموقع أو النطاق",updated:"آخر تحديث",copy:"نسخ اسم المستخدم",copied:"تم النسخ",addTitle:"إضافة عنصر تجريبي",title:"اسم العنصر",category:"التصنيف",cancel:"إلغاء",save:"إضافة للخزنة التجريبية",demo:"معاينة ببيانات محلية",demoHint:"واجهة تجريبية فقط؛ لا تحفظ كلمات مرور حقيقية ولا تتصل بخادم.",secure:"خصوصيتك أولويتنا",secureHint:"تظل بيانات المعاينة داخل الصفحة فقط.",language:"English",theme:"تبديل المظهر",noSelection:"اختر عنصراً لعرض تفاصيله",count:"عناصر محفوظة",required:"أدخل اسم العنصر واسم المستخدم.",coming:"هذه الميزة ضمن مرحلة لاحقة.",clipboardError:"تعذر النسخ من هذا المتصفح" },
-  en: { vault:"Vault",all:"All items",logins:"Passwords",passkeys:"Passkeys",codes:"Verification codes",wifi:"Wi-Fi",notes:"Secure notes",security:"Security center",settings:"Settings",devices:"Devices",search:"Search your vault",add:"Add item",empty:"No matching items",emptyHint:"Try another search or choose a different category.",details:"Item details",username:"Username",website:"Website or domain",updated:"Last updated",copy:"Copy username",copied:"Copied",addTitle:"Add demo item",title:"Item name",category:"Category",cancel:"Cancel",save:"Add to demo vault",demo:"Local demo preview",demoHint:"Demo interface only; it does not store real passwords or connect to a server.",secure:"Your privacy comes first",secureHint:"Preview data stays in this page only.",language:"العربية",theme:"Toggle appearance",noSelection:"Select an item to see its details",count:"saved items",required:"Enter an item name and username.",coming:"This feature is planned for a later phase.",clipboardError:"Clipboard access is unavailable" },
+  ar: { vault:"الخزنة",all:"الكل",logins:"كلمات المرور",passkeys:"مفاتيح المرور",codes:"رموز التحقق",wifi:"شبكات Wi-Fi",notes:"ملاحظات آمنة",security:"مركز الأمان",settings:"الإعدادات",devices:"الأجهزة",search:"ابحث في الخزنة",add:"إضافة عنصر",empty:"لا توجد عناصر مطابقة",emptyHint:"جرّب كلمة بحث أخرى أو اختر تصنيفاً مختلفاً.",details:"تفاصيل العنصر",username:"اسم المستخدم",website:"الموقع أو النطاق",updated:"آخر تحديث",copy:"نسخ اسم المستخدم",copied:"تم النسخ",addTitle:"إضافة عنصر تجريبي",title:"اسم العنصر",category:"التصنيف",cancel:"إلغاء",save:"إضافة للخزنة التجريبية",demo:"معاينة ببيانات محلية",demoHint:"واجهة تجريبية فقط؛ لا تحفظ كلمات مرور حقيقية ولا تتصل بخادم.",secure:"خصوصيتك أولويتنا",secureHint:"تظل بيانات المعاينة داخل الصفحة فقط.",language:"English",theme:"تبديل المظهر",noSelection:"اختر عنصراً لعرض تفاصيله",count:"عناصر محفوظة",required:"أدخل اسم العنصر واسم المستخدم.",coming:"هذه الميزة ضمن مرحلة لاحقة.",clipboardError:"تعذر النسخ من هذا المتصفح",passwordGenerator:"مولّد كلمات المرور",generatorTitle:"إنشاء كلمة مرور قوية",length:"الطول",lowercase:"أحرف صغيرة",uppercase:"أحرف كبيرة",numbers:"أرقام",symbols:"رموز",generate:"إنشاء جديد",copyPassword:"نسخ كلمة المرور",generatedWarning:"تُنشأ الكلمة على هذا الجهاز فقط ولا تُحفظ في الخزنة." },
+  en: { vault:"Vault",all:"All items",logins:"Passwords",passkeys:"Passkeys",codes:"Verification codes",wifi:"Wi-Fi",notes:"Secure notes",security:"Security center",settings:"Settings",devices:"Devices",search:"Search your vault",add:"Add item",empty:"No matching items",emptyHint:"Try another search or choose a different category.",details:"Item details",username:"Username",website:"Website or domain",updated:"Last updated",copy:"Copy username",copied:"Copied",addTitle:"Add demo item",title:"Item name",category:"Category",cancel:"Cancel",save:"Add to demo vault",demo:"Local demo preview",demoHint:"Demo interface only; it does not store real passwords or connect to a server.",secure:"Your privacy comes first",secureHint:"Preview data stays in this page only.",language:"العربية",theme:"Toggle appearance",noSelection:"Select an item to see its details",count:"saved items",required:"Enter an item name and username.",coming:"This feature is planned for a later phase.",clipboardError:"Clipboard access is unavailable",passwordGenerator:"Password generator",generatorTitle:"Generate a strong password",length:"Length",lowercase:"Lowercase",uppercase:"Uppercase",numbers:"Numbers",symbols:"Symbols",generate:"Generate new",copyPassword:"Copy password",generatedWarning:"Generated locally on this device and not saved to the vault." },
 } as const;
 
 const categories: Category[] = ["all","logins","passkeys","codes","wifi","notes"];
@@ -30,6 +31,10 @@ export default function VaultPage() {
   const [items,setItems] = useState(seed);
   const [selectedId,setSelectedId] = useState("github");
   const [adding,setAdding] = useState(false);
+  const [generatorOpen,setGeneratorOpen] = useState(false);
+  const [passwordLength,setPasswordLength] = useState(20);
+  const [generatorOptions,setGeneratorOptions] = useState({lowercase:true,uppercase:true,numbers:true,symbols:true});
+  const [generatedPassword,setGeneratedPassword] = useState("");
   const [title,setTitle] = useState("");
   const [username,setUsername] = useState("");
   const [domain,setDomain] = useState("");
@@ -46,6 +51,21 @@ export default function VaultPage() {
     const item: Item = { id: crypto.randomUUID(), title:title.trim(), username:username.trim(), domain:domain.trim() || "—", category:newCategory, updated:rtl?"الآن":"Just now", icon:title.trim().slice(0,2).toUpperCase() };
     setItems(current => [item,...current]); setSelectedId(item.id); setCategory("all"); setQuery("");
     setTitle(""); setUsername(""); setDomain(""); setAdding(false); setNotice("");
+  }
+
+  function createGeneratedPassword() {
+    try {
+      setGeneratedPassword(generatePassword({length:passwordLength,...generatorOptions}));
+      setNotice("");
+    } catch {
+      setNotice(locale==="ar"?"اختر مجموعة أحرف واحدة على الأقل":"Select at least one character group");
+    }
+  }
+
+  async function copyGeneratedPassword() {
+    if (!generatedPassword) return;
+    try { await navigator.clipboard.writeText(generatedPassword); setNotice(t.copied); }
+    catch { setNotice(t.clipboardError); }
   }
 
   async function copyUsername() {
@@ -70,7 +90,7 @@ export default function VaultPage() {
     <section className="workspace">
       <header className="topbar"><div className="breadcrumb"><span>{t.vault}</span><span className="crumb-separator">/</span><strong>{t[category]}</strong></div><div className="top-actions"><button className="icon-button" onClick={()=>setLocale(rtl?"en":"ar")} aria-label={t.language} title={t.language}>文</button><button className="icon-button" onClick={()=>setDark(value=>!value)} aria-label={t.theme} title={t.theme}>{dark?"☼":"☾"}</button><span className="top-avatar">M</span></div></header>
       <div className="content-area">
-        <div className="page-heading"><div><div className="eyebrow">{t.demo}</div><h1>{t[category]}</h1><p>{items.length} {t.count}</p></div><button className="primary-button" onClick={()=>setAdding(true)}><span>＋</span>{t.add}</button></div>
+        <div className="page-heading"><div><div className="eyebrow">{t.demo}</div><h1>{t[category]}</h1><p>{items.length} {t.count}</p></div><div className="heading-actions"><button className="secondary-button" onClick={()=>{setGeneratorOpen(true);createGeneratedPassword();}}><span>✳</span>{t.passwordGenerator}</button><button className="primary-button" onClick={()=>setAdding(true)}><span>＋</span>{t.add}</button></div></div>
         <div className="vault-layout">
           <section className="list-panel" aria-label={t.vault}>
             <label className="search-box"><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={t.search} aria-label={t.search}/>{query&&<button type="button" onClick={()=>setQuery("")} aria-label={rtl?"مسح البحث":"Clear search"}>×</button>}</label>
@@ -82,6 +102,7 @@ export default function VaultPage() {
         {notice&&<div className="toast" role="status">{notice}</div>}
       </div>
     </section>
+    {generatorOpen&&<div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setGeneratorOpen(false);}}><section className="add-modal generator-modal" role="dialog" aria-modal="true" aria-labelledby="generator-heading"><div className="modal-heading"><div><span className="eyebrow">{t.passwordGenerator}</span><h2 id="generator-heading">{t.generatorTitle}</h2></div><button className="icon-button" onClick={()=>setGeneratorOpen(false)} aria-label={t.cancel}>×</button></div><div className="generator-output"><input aria-label={t.generatedWarning} readOnly value={generatedPassword}/><button type="button" className="copy-button" onClick={copyGeneratedPassword} aria-label={t.copyPassword}>▢</button></div><label className="generator-length">{t.length}<strong>{passwordLength}</strong><input type="range" min="8" max="64" value={passwordLength} onChange={event=>setPasswordLength(Number(event.target.value))}/></label><div className="generator-options">{(["lowercase","uppercase","numbers","symbols"] as const).map(key=><label className="generator-option" key={key}><input type="checkbox" checked={generatorOptions[key]} onChange={event=>setGeneratorOptions(current=>({...current,[key]:event.target.checked}))}/><span>{t[key]}</span></label>)}</div><p className="modal-note">{t.generatedWarning}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setGeneratorOpen(false)}>{t.cancel}</button><button type="button" className="primary-button" onClick={createGeneratedPassword}>{t.generate}</button></div></section></div>}
     {adding&&<div className="modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setAdding(false);}}><section className="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-heading"><div className="modal-heading"><div><span className="eyebrow">{t.demo}</span><h2 id="add-heading">{t.addTitle}</h2></div><button className="icon-button" onClick={()=>setAdding(false)} aria-label={t.cancel}>×</button></div><form onSubmit={addItem}><label>{t.title}<input autoFocus value={title} onChange={event=>setTitle(event.target.value)} required/></label><label>{t.username}<input value={username} onChange={event=>setUsername(event.target.value)} required dir="auto"/></label><label>{t.website}<input value={domain} onChange={event=>setDomain(event.target.value)} dir="auto"/></label><label>{t.category}<select value={newCategory} onChange={event=>setNewCategory(event.target.value as Exclude<Category,"all">)}>{categories.filter((key):key is Exclude<Category,"all">=>key!=="all").map(key=><option key={key} value={key}>{t[key]}</option>)}</select></label><p className="modal-note">{t.demoHint}</p><div className="modal-actions"><button type="button" className="secondary-button" onClick={()=>setAdding(false)}>{t.cancel}</button><button type="submit" className="primary-button">{t.save}</button></div></form></section></div>}
   </main>;
 }
