@@ -73,7 +73,7 @@ export default function VaultPage() {
         <div className="page-heading"><div><div className="eyebrow">{t.demo}</div><h1>{t[category]}</h1><p>{items.length} {t.count}</p></div><button className="primary-button" onClick={()=>setAdding(true)}><span>＋</span>{t.add}</button></div>
         <div className="vault-layout">
           <section className="list-panel" aria-label={t.vault}>
-            <label className="search-box"><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={t.search} aria-label={t.search}/>{query&&<button type="button" onClick={()=>setQuery("")} aria-label={rtl?"مسح البحث":"Clear search"}>×</button>}<kbd>⌘ K</kbd></label>
+            <label className="search-box"><span aria-hidden="true">⌕</span><input value={query} onChange={event=>setQuery(event.target.value)} placeholder={t.search} aria-label={t.search}/>{query&&<button type="button" onClick={()=>setQuery("")} aria-label={rtl?"مسح البحث":"Clear search"}>×</button>}</label>
             <div className="list-meta"><span>{shown.length} {rtl?"نتيجة":"results"}</span><span>↕</span></div>
             <div className="credential-list">{shown.map(item=><button key={item.id} className={`credential-row ${selected?.id===item.id?"selected":""}`} onClick={()=>setSelectedId(item.id)} aria-pressed={selected?.id===item.id}><span className={`item-icon icon-${item.category}`}>{item.icon}</span><span className="credential-copy"><strong>{item.title}</strong><small dir="auto">{item.username}</small></span><span className="row-chevron" aria-hidden="true">{rtl?"‹":"›"}</span></button>)}{shown.length===0&&<div className="empty-state"><span>⌕</span><strong>{t.empty}</strong><p>{t.emptyHint}</p></div>}</div>
           </section>
