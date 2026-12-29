@@ -5,28 +5,31 @@ Updated: 2026-12-29
 ## Repository
 - Repository: https://github.com/momkencom/momken-passwords
 - Active branch: main
-- Workflow: GitHub-only source edits; no local repository execution has been established in this session.
+- Source changes are made through GitHub; no local repository execution is established in this session.
 
 ## Delivered
 - Public repository and initial product, design, roadmap, and threat-model documents.
-- Next.js App Router Web Vault preview with Arabic RTL / English LTR, responsive navigation, category filtering, search, in-memory demo-item create/edit/delete, native dialogs, Security Center / Devices / Settings panels, and local light/dark settings.
+- Next.js Web Vault preview with Arabic RTL / English LTR, responsive navigation, category filtering, search, in-memory demo-item create/edit/delete, native dialogs, Security Center / Devices / Settings panels, and local light/dark settings.
 - Client-side password generator using browser crypto.getRandomValues, rejection sampling, required character-group coverage, and Fisher–Yates shuffle.
-- Keyboard skip-navigation link, focusable main content target, and correct aria-current state for active category / management panel navigation.
-- Security Center, Devices, and Settings preview panels with explicit demo limitations.
-- Node built-in unit tests and Playwright Chromium E2E coverage.
-- Candidate cryptographic protocol draft; not approved and not implemented.
-- Independent cryptographic review package prepared at `docs/CRYPTO-REVIEW-PACKAGE.md`; no reviewer has been engaged and no approval is implied.
-- Native-dialog focus entry/restore behavior covered by Playwright; follow-up focus-wrap test was corrected to match native dialog tab order and is awaiting latest CI.
-- Reduced-motion support added via prefers-reduced-motion; browser regression test added.
-- Rust/Axum API bootstrap added under backend/ with /health/live and fail-closed /health/ready endpoints.
-- Rust CI added: formatting, three router tests, and Clippy all passed in run 4. PostgreSQL is not yet connected; readiness correctly returns HTTP 503.
+- Keyboard skip-navigation, focusable main content target, and correct aria-current state for active navigation.
+- Native-dialog initial focus, Escape/cancel focus restoration, and keyboard traversal regression coverage.
+- Reduced-motion CSS support and Playwright coverage.
+- Rust API foundation under apps/api using Axum 0.8, Tokio, SQLx 0.8 / PostgreSQL, and request tracing.
+- API liveness and readiness endpoints only. Startup requires DATABASE_URL; readiness fails closed when the database pool is unavailable.
+- Rust unit tests for liveness, readiness failure without a database, and unknown routes.
+- Separate Rust API CI workflow with formatting, tests, and Clippy.
+- Architecture decision: docs/agent/ADR-0002-rust-api-foundation.md.
+- Candidate cryptographic protocol draft and independent review package; neither is approved or implemented.
 
 ## Verification evidence
-- The current main head includes commits through a0b2aa7782579c129e153f56bf2de9a08b97bbbd and subsequent documentation/test updates.
-- The preceding head `3db696962b669195b60e48454b2f6c1798ccec01` passed Web Vault CI: 11 Node unit tests, Next.js production build, Chromium installation, and 5 Playwright E2E tests.
-- Native-dialog focus restoration and keyboard-wrap coverage has been extended; latest Web Vault CI is still running at the time of this update.
-- Rust CI run 4 passed formatting, tests, and Clippy. Web Vault CI for the latest focus-wrap test remains pending; do not count that new E2E test as passing until its run completes.
-- No manual screen-reader audit, native mobile build, penetration test, or independent cryptographic review has been run.
+- Rust API CI run #5 passed formatting, all unit tests, and Clippy:
+  https://github.com/momkencom/momken-passwords/actions/runs/52571235641
+- Web CI run #91 is in progress for the latest UI regression-test adjustment:
+  https://github.com/momkencom/momken-passwords/actions/runs/52571537700
+- Web CI run #64 passed all then-current web checks, including 7 Playwright tests:
+  https://github.com/momkencom/momken-passwords/actions/runs/52569989956
+- The earlier focus-wrap experiment exposed a browser-specific keyboard traversal assumption and was narrowed to test observed native-dialog traversal rather than assert unsupported wrapping.
+- No PostgreSQL integration test, Cargo.lock commit, manual screen-reader audit, native mobile build, penetration test, or independent cryptographic review has been completed.
 
 ## Security boundary
-All vault entries are sample metadata held in page memory. The Rust API currently exposes only health routes; it has no database, authentication, sync, encryption, autofill, or vault persistence. Do not enter real credentials. The protocol draft is a proposal only.
+The Web Vault still holds sample metadata in page memory only. There is no real credential storage, persistence, authentication, authorization, sync, encryption, autofill, or production backend. The Rust API exposes health endpoints only. Do not enter real credentials. The cryptographic protocol remains a proposal.
