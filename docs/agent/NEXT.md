@@ -1,12 +1,15 @@
 # Next Work Queue
 
-1. Verify latest Web Vault CI. Confirm the corrected native-dialog focus-wrap test and reduced-motion regression test pass on the latest main head.
-2. Complete Web Vault accessibility verification. Manual keyboard and screen-reader audit across Arabic RTL and English LTR, including dialogs, zoom, and high contrast; do not claim completion until performed.
-3. PostgreSQL foundation. Add SQLx PgPool, environment-driven connection configuration, migrations, readiness checks, and integration tests using a disposable PostgreSQL service in CI. Do not add credential-bearing account flows before the schema and security review.
-4. Identity data contracts. Define account/session/device contracts and threat boundaries; WebAuthn implementation follows after origins, RP IDs, challenge lifecycle, rate limits, and recovery constraints are reviewed.
-5. Independent cryptographic review. Engage a qualified reviewer using docs/CRYPTO-REVIEW-PACKAGE.md; resolve protocol blockers before encryption implementation.
-6. Encrypted local vault and sync. Only after written security approval, implement vetted-library encryption, test vectors, idempotent sync, conflict preservation, backup, and recovery.
-7. Native platforms and autofill. Kotlin Multiplatform core, Android Autofill, iOS Credential Provider, Chromium/Firefox extensions, then desktop.
-8. Security Center, TOTP, breach checks, sharing, import/export. Each feature requires privacy/security review and platform tests.
+1. **Close current Web CI.** Confirm the latest dialog keyboard-navigation and reduced-motion E2E tests pass on main.
+2. **Backend reproducibility.** Generate and commit Cargo.lock; document the supported Rust toolchain and dependency update policy.
+3. **PostgreSQL integration.** Add an isolated CI PostgreSQL service and test database connection readiness, pool failure, and startup behavior. Keep schema migrations disabled until a reviewed data model exists.
+4. **API contracts and modular boundaries.** Define versioned API error envelopes, request IDs, configuration validation, and module boundaries before account or vault endpoints are added.
+5. **Web Vault accessibility.** Perform manual keyboard and screen-reader audit across Arabic RTL and English LTR, including reduced motion, zoom, and high-contrast behavior. Do not claim this audit has occurred until performed.
+6. **Independent cryptographic review.** Engage a qualified external reviewer using docs/CRYPTO-REVIEW-PACKAGE.md. Obtain written findings before protocol freeze.
+7. **Finalize cryptographic protocol.** Resolve KDF parameters, password encoding, deterministic serialization, device wrapping, recovery, rollback, sharing, and cross-platform test vectors.
+8. **Only after security approval:** implement encrypted local vault storage. Never persist plaintext credentials.
+9. **Identity and device lifecycle:** WebAuthn RP, account sessions, device enrollment and revocation, with security tests.
+10. **Sync and recovery:** encrypted sync operations, idempotency, conflict preservation, encrypted backup, and restore.
+11. **Native platforms and autofill:** Kotlin Multiplatform core, Android Autofill, iOS Credential Provider, browser extensions, then desktop.
 
-Current boundary: the Rust service is an API bootstrap only. /health/ready intentionally returns 503 until PostgreSQL integration is real. The web vault still uses demo in-memory data. No production deployment or release without explicit approval.
+Do not claim a feature or platform complete until its build and relevant tests run. Do not deploy or publish a production release without explicit approval.
