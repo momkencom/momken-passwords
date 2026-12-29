@@ -15,7 +15,7 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 
 ## Status
 
-**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation/edit/delete, native accessible dialogs, a client-side cryptographic password generator, Security Center / Devices / Settings preview panels, and light/dark appearance. It uses in-memory sample data only. Authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready.
+**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation/edit/delete, native accessible dialogs, a client-side cryptographic password generator, Security Center / Devices / Settings preview panels, and light/dark appearance. It uses in-memory sample data only. A minimal Rust/Axum API bootstrap now provides liveness and fail-closed readiness endpoints. Database connectivity, account authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready. The readiness endpoint intentionally returns HTTP 503 until PostgreSQL integration is complete.
 
 ## Documentation
 
@@ -47,6 +47,15 @@ npm run dev
 ```
 
 The GitHub Actions workflow runs unit tests, a production build, and Chromium end-to-end tests on pushes and pull requests to `main`. For local E2E runs, build first so `next start` can serve the app.
+
+## Rust API bootstrap
+
+The initial service lives in backend/ and uses Axum. It exposes:
+
+- GET /health/live — process liveness.
+- GET /health/ready — returns HTTP 503 with database_integration_pending until a real PostgreSQL pool and dependency checks are wired in. This is intentional fail-closed behavior, not a production-ready readiness check.
+
+Run checks with cd backend && cargo fmt --all -- --check && cargo test --all-targets && cargo clippy --all-targets -- -D warnings.
 
 ## License
 
