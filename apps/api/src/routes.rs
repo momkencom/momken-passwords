@@ -66,7 +66,6 @@ async fn not_found(Extension(request_id): Extension<Uuid>) -> impl IntoResponse 
     )
 }
 
-
 async fn method_not_allowed(Extension(request_id): Extension<Uuid>) -> impl IntoResponse {
     (
         StatusCode::METHOD_NOT_ALLOWED,
@@ -197,10 +196,8 @@ mod tests {
         assert_eq!(json["error"]["request_id"], header_id);
     }
 
-
     #[tokio::test]
     async fn unsupported_methods_return_versioned_error_envelope() {
-        use axum::body::to_bytes;
 
         let response = router(AppState::without_database())
             .oneshot(
