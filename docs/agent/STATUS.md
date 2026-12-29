@@ -5,7 +5,7 @@ Updated: 2026-12-29
 ## Repository
 - Repository: https://github.com/momkencom/momken-passwords
 - Active branch: main
-- Latest observed main commit before this status update: `e155c03dc738245ba0969bc72740adce4d93dda5`
+- Latest observed main commit before this status update: `8c037447f79f56aabeedc71ab5e4d8e15f08edac`
 - Source changes are made through GitHub; no local Rust toolchain is available in this execution environment.
 
 ## Delivered
@@ -24,7 +24,7 @@ Updated: 2026-12-29
 - Added a manually dispatched lockfile workflow that runs Cargo's generator, validates dependency resolution with cargo check --locked, and commits the generated lockfile to main only when changed. This workflow has not yet been dispatched.
 
 ## Verification evidence
-- **The current API contract changes have been committed but their GitHub Actions run has not yet been inspected.** No local Rust toolchain is available, so do not claim the new tests pass.
+- **The current API contract changes are committed.** GitHub Actions was queued for the latest code commit when last checked; no completed run has been confirmed. No local Rust toolchain is available, so do not claim the new tests pass.
 - Previous PostgreSQL-enabled Rust CI passed on commit `bd9dc0ab7b489eded2ba810f0931a9c889db6f41`: formatting, tests (including PostgreSQL integration tests), and Clippy:
   https://github.com/momkencom/momken-passwords/actions/runs/52575907186
 - Web CI run #91 previously passed: 8 Playwright Chromium tests, Node unit tests, and Next.js production build:
