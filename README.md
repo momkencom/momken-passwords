@@ -15,7 +15,7 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 
 ## Status
 
-**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation/edit/delete, native accessible dialogs, a client-side cryptographic password generator, Security Center / Devices / Settings preview panels, and light/dark appearance. It uses in-memory sample data only. A minimal Rust/Axum API bootstrap now provides liveness and fail-closed readiness endpoints. Database connectivity, account authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready. The readiness endpoint intentionally returns HTTP 503 until PostgreSQL integration is complete.
+**Early implementation stage.** The repository now includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation/edit/delete, native accessible dialogs, a client-side cryptographic password generator, Security Center / Devices / Settings preview panels, and light/dark appearance. It uses in-memory sample data only. A minimal Rust/Axum API bootstrap now provides liveness and fail-closed readiness endpoints. An optional SQLx PostgreSQL pool and SELECT 1 readiness probe have been added, but schema migrations, account authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready. The readiness endpoint returns HTTP 503 when DATABASE_URL is absent or PostgreSQL is unavailable. The readiness endpoint intentionally returns HTTP 503 until PostgreSQL integration is complete.
 
 ## Documentation
 
@@ -50,10 +50,10 @@ The GitHub Actions workflow runs unit tests, a production build, and Chromium en
 
 ## Rust API bootstrap
 
-The initial service lives in backend/ and uses Axum. It exposes:
+The initial service lives in backend/ and uses Axum + SQLx. DATABASE_URL is optional for local startup; when provided, the service creates a bounded PostgreSQL pool. It exposes:
 
 - GET /health/live — process liveness.
-- GET /health/ready — returns HTTP 503 with database_integration_pending until a real PostgreSQL pool and dependency checks are wired in. This is intentional fail-closed behavior, not a production-ready readiness check.
+- GET /health/ready — uses SQLx to run SELECT 1 against PostgreSQL and returns HTTP 503 with database_not_configured or database_unavailable when it cannot verify the dependency. This is a basic readiness probe, not yet a production-ready database lifecycle or migration strategy.
 
 Run checks with cd backend && cargo fmt --all -- --check && cargo test --all-targets && cargo clippy --all-targets -- -D warnings.
 
