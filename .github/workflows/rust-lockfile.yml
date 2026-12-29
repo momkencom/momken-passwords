@@ -28,12 +28,18 @@ jobs:
         run: cargo check --manifest-path apps/api/Cargo.toml --locked
       - name: Commit lockfile when changed
         run: |
-          if git diff --quiet -- apps/api/Cargo.lock; then
-            echo "Cargo.lock is already up to date."
+          if git ls-files --error-unmatch apps/api/Cargo.lock >/dev/null 2>&1; then
+            if git diff --quiet -- apps/api/Cargo.lock; then
+              echo "Cargo.lock is already up to date."
+              exit 0
+            fi
+          fi
+          git add apps/api/Cargo.lock
+          if git diff --cached --quiet -- apps/api/Cargo.lock; then
+            echo "Cargo.lock has no staged changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/api/Cargo.lock
           git commit -m "build(api): add generated Cargo.lock"
           git push origin HEAD:main
