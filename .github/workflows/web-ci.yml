@@ -21,8 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Bootstrap until the first generated pnpm-lock.yaml is committed.
-      - run: pnpm install --no-frozen-lockfile
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:workspace
       - run: pnpm test
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
