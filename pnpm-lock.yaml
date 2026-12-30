@@ -30,7 +30,9 @@ catalogs:
 
 importers:
 
-  .:
+  .: {}
+
+  apps/web:
     dependencies:
       next:
         specifier: 'catalog:'
