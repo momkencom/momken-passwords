@@ -59,6 +59,7 @@ Updated: 2026-12-30
 - No manual screen-reader audit, native mobile build, penetration test, or independent cryptographic review has been completed.
 
 ## Accessibility work
+- Added `docs/ACCESSIBILITY-MANUAL-AUDIT.md`, a manual execution checklist covering keyboard, screen readers, zoom/reflow, contrast, RTL/LTR, and touch. It explicitly records all manual areas as not tested until evidence is captured.
 - Playwright coverage exercises Arabic RTL and English LTR touch-target sizing, forced-colors / increased-contrast preferences, and 640 CSS-pixel reflow (representative of 200% zoom from a 1280 CSS-pixel baseline).
 - Primary, secondary, destructive, settings, search-clear, form-control, and generator-option touch targets were increased to at least 44 CSS pixels where applicable.
 - Forced-colors styles use system color keywords for surfaces, borders, selected states, focus indicators, and primary actions.
