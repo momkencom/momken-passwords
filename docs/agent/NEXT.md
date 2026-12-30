@@ -1,6 +1,6 @@
 # Next Work Queue
 
-1. **Web Vault accessibility audit (manual verification outstanding).** Perform real keyboard and screen-reader checks in Arabic RTL and English LTR, including 200% browser zoom, high-contrast behavior, focus order, dialog announcements, and touch-target sizing. Record actual findings; automated Playwright checks do not replace assistive-technology testing. This requires a real browser plus assistive technology; do not report it complete based on CI alone.
+1. **Web Vault accessibility audit (manual verification outstanding).** Execute the checklist in `docs/ACCESSIBILITY-MANUAL-AUDIT.md`: real keyboard and screen-reader checks in Arabic RTL and English LTR, 200%/400% zoom and reflow, contrast, focus order, dialog announcements, and touch behavior. Record actual findings; automated Playwright checks do not replace assistive-technology testing. This requires a real browser plus assistive technology; do not report it complete based on CI alone.
 2. **Independent cryptographic review.** Engage a qualified external reviewer using docs/CRYPTO-REVIEW-PACKAGE.md. Obtain written findings before protocol freeze. This is a required external review gate, not something to simulate internally.
 3. **Finalize cryptographic protocol.** After review, resolve KDF parameters, password encoding, deterministic serialization, device wrapping, recovery, rollback, sharing, and cross-platform test vectors.
 4. **Only after written security approval:** implement encrypted local vault storage. Never persist plaintext credentials.
