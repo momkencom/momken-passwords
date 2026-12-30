@@ -6,6 +6,7 @@ on:
     paths:
       - "package.json"
       - "pnpm-workspace.yaml"
+      - "apps/web/package.json"
 
 permissions:
   contents: write
