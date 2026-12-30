@@ -18,7 +18,8 @@
     "test:web": "node --test",
     "test:e2e": "playwright test",
     "test:e2e:web": "playwright test",
-    "typecheck:web": "tsc --noEmit"
+    "typecheck:web": "tsc --noEmit",
+    "check:workspace": "pnpm list --recursive --depth -1"
   },
   "dependencies": {
     "next": "catalog:",
@@ -30,6 +31,6 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "typescript": "catalog:",
-    "@playwright/test": "latest"
+    "@playwright/test": "1.66.1"
   }
 }
