@@ -15,20 +15,19 @@ Inspired by the clarity and interaction quality of Apple Passwords. Independent 
 
 ## Status
 
-**Early implementation stage.** The repository includes an interactive, responsive Web Vault UI preview with Arabic RTL / English LTR, category filtering, search, demo-item creation/edit/delete, accessible dialogs, a client-side password generator, Security Center / Devices / Settings preview panels, and light/dark appearance. It uses in-memory sample data only. A minimal Rust/Axum API foundation provides liveness and fail-closed readiness endpoints. Account authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready.
+**Early implementation stage.** The Web Vault is an interactive UI preview with Arabic RTL / English LTR, category filtering, search, demo-item create/edit/delete, accessible dialogs, client-side password generation, and Security Center / Devices / Settings preview panels. It uses in-memory sample data only. A minimal Rust/Axum API foundation provides liveness and fail-closed readiness endpoints. Account authentication, persistence, vault encryption, sync, autofill, and native apps are not implemented and are not production-ready.
 
 ## Repository structure
 
-This repository is transitioning to a pnpm workspace monorepo while preserving the current Web Vault path during the first migration phase.
+The repository uses a pnpm workspace monorepo for JavaScript/TypeScript projects and Cargo for Rust services.
 
-- Root package: Next.js Web Vault (temporary root application location).
+- `apps/web/`: Next.js Web Vault.
 - `apps/api/`: Rust/Axum API service, managed independently with Cargo.
-- `apps/*`: future independently deployable applications.
 - `packages/*`: shared, versioned libraries used by multiple workspace projects.
 - `tooling/*`: shared development and test configuration packages.
 - `docs/`: architecture, security, design, roadmap, and engineering records.
 
-The root `pnpm-workspace.yaml` defines workspace globs and a dependency catalog. A single root lockfile is intended for all pnpm-managed projects. The first CI migration currently bootstraps dependency resolution; commit the generated `pnpm-lock.yaml` and switch CI to frozen-lockfile installs before treating dependency resolution as reproducible.
+The root `pnpm-workspace.yaml` defines workspace globs and a dependency catalog. The root `pnpm-lock.yaml` locks all pnpm-managed applications. CI uses `pnpm install --frozen-lockfile`.
 
 ## Documentation
 
@@ -48,19 +47,23 @@ The root `pnpm-workspace.yaml` defines workspace globs and a dependency catalog.
 - Security before convenience: no custom cryptography, no secrets in logs or analytics, and independent review before production.
 - Tests and platform evidence are required before calling a feature complete.
 
-## Web Vault development
+## Development
 
 Requirements: Node.js 20.9 or newer and pnpm 10.28.2.
 
+From the repository root:
+
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
+pnpm dev:web
 pnpm test
 pnpm build
 pnpm test:e2e
-pnpm dev
+pnpm typecheck:web
+pnpm check:workspace
 ```
 
-The GitHub Actions workflow runs unit tests, a production build, and Chromium end-to-end tests on pushes and pull requests to `main`. For local E2E runs, build first so `next start` can serve the app.
+The Web Vault package is `@momken/passwords-web` under `apps/web/`. The GitHub Actions workflow runs workspace checks, unit tests, a production build, and Chromium end-to-end tests on pushes and pull requests to `main`.
 
 ## Rust API
 
