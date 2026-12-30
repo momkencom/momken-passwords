@@ -9,7 +9,9 @@ Implemented routes:
 - `GET /health/live` — process liveness; does not depend on PostgreSQL.
 - `GET /health/ready` — database readiness; returns 503 unless the configured SQLx pool can acquire a connection.
 
-The HTTP layer also provides isolated request-ID middleware and a reusable `ApiError` module with versioned JSON mappings for validation failures (400), unknown routes (404), unsupported methods (405), and generic internal failures (500). Validation messages are static reviewed strings; internal details are never exposed. See [API Contract Foundation](../../docs/API-CONTRACTS.md).
+The HTTP layer provides isolated request-ID middleware, a reusable `ApiError` module with versioned JSON mappings, and an `ApiJson<T>` request extractor. JSON handlers must use `ApiJson<T>` so malformed JSON, empty bodies, and missing/unsupported JSON content types return the stable HTTP 400 `VALIDATION_ERROR` envelope. Body buffering failures and unknown extractor rejections return a generic HTTP 500 envelope. The request ID is preserved in both the response header and error body. Never expose submitted values or parser internals in validation messages.
+
+See [API Contract Foundation](../../docs/API-CONTRACTS.md).
 
 No account, authentication, vault, credential, sync, recovery, or autofill endpoints exist yet. No vault data is stored. Schema migrations are intentionally not run at startup.
 
@@ -54,7 +56,7 @@ cargo clippy --manifest-path apps/api/Cargo.toml --locked --all-targets -- -D wa
 
 The GitHub Actions workflow runs formatting, unit tests, Clippy, and PostgreSQL-backed readiness integration tests against a disposable PostgreSQL 16 service. The integration tests use `DATABASE_URL`. CI sets `REQUIRE_DATABASE_URL=true`, so a missing database URL fails the test job instead of silently skipping coverage; local runs may omit the variable and skip the PostgreSQL-only cases.
 
-A manually dispatched **Generate Rust API lockfile** workflow runs Cargo's own lockfile generator, verifies dependency resolution with `cargo check --locked`, and commits `apps/api/Cargo.lock` to `main` only when the generated file changes. Do not hand-edit the lockfile. The workflow has been added but has not yet been dispatched or verified.
+A manually dispatched **Generate Rust API lockfile** workflow runs Cargo's own lockfile generator, verifies dependency resolution with `cargo check --locked`, and commits `apps/api/Cargo.lock` to `main` only when the generated file changes. Do not hand-edit the lockfile.
 
 ## Security notes
 
