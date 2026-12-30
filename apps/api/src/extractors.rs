@@ -26,7 +26,9 @@ where
 
         let Json(payload) = Json::<T>::from_request(request, state)
             .await
-            .map_err(|rejection| json_rejection_to_api_error(rejection).into_response(request_id))?;
+            .map_err(|rejection| {
+                json_rejection_to_api_error(rejection).into_response(request_id)
+            })?;
 
         Ok(Self(payload))
     }
