@@ -65,10 +65,113 @@ mod tests {
     use axum::{
         body::{to_bytes, Body},
         http::{Request, StatusCode},
+        middleware,
+        routing::post,
+        Json, Router,
     };
     use tower::ServiceExt;
 
-    use crate::{router, AppState};
+    use crate::{extractors::ApiJson, request_id::assign_request_id, router, AppState};
+
+    async fn echo_json(ApiJson(payload): ApiJson<serde_json::Value>) -> Json<serde_json::Value> {
+        Json(payload)
+    }
+
+    fn json_test_router() -> Router {
+        Router::new()
+            .route("/json", post(echo_json))
+            .layer(middleware::from_fn(assign_request_id))
+    }
+
+    async fn assert_validation_envelope(response: axum::response::Response) {
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+        let header_id = response
+            .headers()
+            .get("x-request-id")
+            .expect("request id response header")
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+        assert_eq!(json["api_version"], "v1");
+        assert_eq!(json["error"]["code"], "VALIDATION_ERROR");
+        assert_eq!(json["error"]["message"], "The JSON request body is invalid");
+        assert_eq!(json["error"]["request_id"], header_id);
+    }
+
+    #[tokio::test]
+    async fn malformed_json_uses_the_versioned_validation_envelope() {
+        let response = json_test_router()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/json")
+                    .header("content-type", "application/json")
+                    .body(Body::from("{"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_validation_envelope(response).await;
+    }
+
+    #[tokio::test]
+    async fn unsupported_content_type_uses_the_versioned_validation_envelope() {
+        let response = json_test_router()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/json")
+                    .header("content-type", "text/plain")
+                    .body(Body::from("{\"valid\":true}"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_validation_envelope(response).await;
+    }
+
+    #[tokio::test]
+    async fn missing_json_body_uses_the_versioned_validation_envelope() {
+        let response = json_test_router()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/json")
+                    .header("content-type", "application/json")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_validation_envelope(response).await;
+    }
+
+    #[tokio::test]
+    async fn valid_json_is_extracted_without_changing_the_payload() {
+        let response = json_test_router()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/json")
+                    .header("content-type", "application/json")
+                    .body(Body::from("{\"valid\":true}"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK);
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(json, serde_json::json!({"valid": true}));
+    }
 
     #[tokio::test]
     async fn liveness_is_available_without_database() {
